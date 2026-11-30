@@ -252,8 +252,14 @@
            - Le <span> voisin a "peer-checked:…" : il devient foncé
              quand son radio est coché.
            Mobile : défilement horizontal (overflow-x-auto).
-           Tablette : retour à la ligne (md:flex-wrap). -->
-      <fieldset id="category-filter" class="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+           Tablette : retour à la ligne (md:flex-wrap).
+           ⚠ min-w-0 est INDISPENSABLE : par défaut un <fieldset> a
+           min-width: min-content → il s'élargit pour contenir toutes
+           les chips au lieu de défiler, et casse toute la page sur mobile.
+           ⚠ relative est INDISPENSABLE aussi : les radios cachés (sr-only)
+           sont en position absolute ; sans parent "relative", ils sortent
+           de la zone qui défile et élargissent la page. -->
+      <fieldset id="category-filter" class="relative flex min-w-0 gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
         <legend class="sr-only">Filtrer par catégorie</legend>
 
         <label class="shrink-0">

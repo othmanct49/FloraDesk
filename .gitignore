@@ -1,11 +1,3 @@
-# Dépendances npm (réinstallées avec : npm install)
 node_modules/
-
-# Fichiers système
+.vscode/
 .DS_Store
-
-# Configuration locale de l'éditeur / outils
-.claude/
-
-# ⚠ css/output.css n'est PAS ignoré : il doit être commité
-#   pour que GitHub Pages / Netlify affichent le site sans build.
