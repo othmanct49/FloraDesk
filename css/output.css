@@ -58,7 +58,7 @@
     --color-cat-aromatique: #3b6d11;
     --color-cat-fruitier: #854f0b;
     --color-cat-succulente: #185fa5;
-    --color-cat-fleurie: #993556;
+    --color-cat-ornementale: #993556;
   }
 }
 @layer base {
@@ -431,6 +431,9 @@
   .border-danger {
     border-color: var(--color-danger);
   }
+  .border-ink {
+    border-color: var(--color-ink);
+  }
   .border-leaf-700 {
     border-color: var(--color-leaf-700);
   }
@@ -442,6 +445,9 @@
   }
   .bg-danger-bg {
     background-color: var(--color-danger-bg);
+  }
+  .bg-ink {
+    background-color: var(--color-ink);
   }
   .bg-leaf-50 {
     background-color: var(--color-leaf-50);
@@ -608,6 +614,9 @@
   .text-leaf-700 {
     color: var(--color-leaf-700);
   }
+  .text-paper {
+    color: var(--color-paper);
+  }
   .text-white {
     color: var(--color-white);
   }
@@ -620,6 +629,9 @@
   .tabular-nums {
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+  .line-through {
+    text-decoration-line: line-through;
   }
   .no-underline {
     text-decoration-line: none;
@@ -663,6 +675,29 @@
   }
   :is(:where(.group\/card):is(.is-critical) .group-\[\.is-critical\]\/card\:text-danger) {
     color: var(--color-danger);
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:block) {
+    display: block;
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:font-medium) {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:text-ink-muted) {
+    color: var(--color-ink-muted);
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:line-through) {
+    text-decoration-line: line-through;
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:opacity-50) {
+    opacity: 50%;
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:opacity-70) {
+    opacity: 70%;
+  }
+  :is(:where(.group\/card):is(.is-sold-out) .group-\[\.is-sold-out\]\/card\:grayscale) {
+    --tw-grayscale: grayscale(100%);
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
   :is(:where(.peer):checked ~ .peer-checked\:border-ink) {
     border-color: var(--color-ink);
@@ -829,6 +864,13 @@
   }
   .\[\&\.is-critical\]\:border-danger.is-critical {
     border-color: var(--color-danger);
+  }
+  .\[\&\.is-sold-out\]\:border-dashed.is-sold-out {
+    --tw-border-style: dashed;
+    border-style: dashed;
+  }
+  .\[\&\.is-sold-out\]\:border-ink-muted.is-sold-out {
+    border-color: var(--color-ink-muted);
   }
 }
 @layer base {
@@ -999,20 +1041,20 @@
     color: var(--color-cat-aromatique);
     text-transform: uppercase;
   }
-  .cat-label[data-category="interieur"] {
+  .cat-label[data-category="Plante d'intérieur"] {
     color: var(--color-cat-interieur);
   }
-  .cat-label[data-category="aromatique"] {
+  .cat-label[data-category="Aromatique"] {
     color: var(--color-cat-aromatique);
   }
-  .cat-label[data-category="fruitier"] {
+  .cat-label[data-category="Arbre fruitier"] {
     color: var(--color-cat-fruitier);
   }
-  .cat-label[data-category="succulente"] {
+  .cat-label[data-category="Succulente"] {
     color: var(--color-cat-succulente);
   }
-  .cat-label[data-category="fleurie"] {
-    color: var(--color-cat-fleurie);
+  .cat-label[data-category="Plante ornementale"] {
+    color: var(--color-cat-ornementale);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1055,6 +1097,59 @@
   inherits: false;
 }
 @property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
   syntax: "*";
   inherits: false;
 }
@@ -1155,6 +1250,19 @@
       --tw-numeric-figure: initial;
       --tw-numeric-spacing: initial;
       --tw-numeric-fraction: initial;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;

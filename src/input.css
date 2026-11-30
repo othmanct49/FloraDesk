@@ -72,7 +72,7 @@
   --color-cat-aromatique: #3b6d11;
   --color-cat-fruitier:   #854f0b;
   --color-cat-succulente: #185fa5;
-  --color-cat-fleurie:    #993556;
+  --color-cat-ornementale: #993556;
 }
 
 
@@ -166,17 +166,17 @@
   }
 
   /* ---------- Étiquette de catégorie sur la carte ----------
-     La couleur dépend de l'attribut data-category posé par le JS.
-     On utilise des valeurs simples (sans espace ni accent) :
-     interieur | aromatique | fruitier | succulente | fleurie */
+     La couleur dépend de l'attribut data-category.
+     Les valeurs sont EXACTEMENT celles du champ "category" de db.json
+     → le JS peut écrire data-category="${plant.category}" directement. */
   .cat-label {
     @apply text-[0.6875rem] uppercase tracking-widest text-cat-aromatique;
   }
-  .cat-label[data-category="interieur"]  { @apply text-cat-interieur; }
-  .cat-label[data-category="aromatique"] { @apply text-cat-aromatique; }
-  .cat-label[data-category="fruitier"]   { @apply text-cat-fruitier; }
-  .cat-label[data-category="succulente"] { @apply text-cat-succulente; }
-  .cat-label[data-category="fleurie"]    { @apply text-cat-fleurie; }
+  .cat-label[data-category="Plante d'intérieur"]  { @apply text-cat-interieur; }
+  .cat-label[data-category="Aromatique"]          { @apply text-cat-aromatique; }
+  .cat-label[data-category="Arbre fruitier"]      { @apply text-cat-fruitier; }
+  .cat-label[data-category="Succulente"]          { @apply text-cat-succulente; }
+  .cat-label[data-category="Plante ornementale"]  { @apply text-cat-ornementale; }
 }
 
 

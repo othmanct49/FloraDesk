@@ -9,26 +9,18 @@ export async function request(method, route, body = null) {
 
     }
     if (body !== null) {
-        methodFetch.body = JSON.stringify(body)
+        option.body = JSON.stringify(body)
     }
-    const response = await fetch(`${urlBasePlanet}/${route}`, option)
+    const response = await fetch(`${route}`, option)
     if (!response.ok) {
-        throw new  Error ('conction failed , check coniction and try again ')
+        throw new Error('conction failed , check coniction and try again ')
     }
-    if (method = "DELETE" || response.status === 204) {
-        return null 
+    if (method === "DELETE" || response.status === 204) {
+        return null
     }
     return response.json()
 }
-export async function getCreatures(route) {
-    const buttonStates = Array.from(tousButton, button => button.disabled);
-
-    tousButton.forEach(button => {
-        button.disabled = true;
-    });
-    const data = await request("GET", route)
-    tousButton.forEach((button, index) => {
-        button.disabled = buttonStates[index];
-    });
+export async function getPlanet(route) {
+    const data = await request("GET", `${urlBasePlanet}/${route}`)
     return Promise.all(data)
 }
