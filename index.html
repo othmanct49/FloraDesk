@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- ============================================================
+       EN-TÊTE DU DOCUMENT
+       - charset + viewport : obligatoires pour le responsive
+       - description : utile pour le SEO et le partage
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FloraDesk : gestion de l'inventaire et météo de la pépinière.">
+  <title>FloraDesk · Registre de la pépinière</title>
+
+  <!-- Polices : Fraunces (serif, style « herbier ») + Inter (texte d'interface) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Icônes Tabler (webfont : on écrit <i class="ti ti-nom">) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+  <!-- CSS GÉNÉRÉ par Tailwind à partir de src/input.css
+       (commande : npm run dev). Ne pas modifier ce fichier à la main. -->
+  <link rel="stylesheet" href="css/output.css">
+</head>
+
+<!-- ================================================================
+     RAPPEL TAILWIND (pour lire les classes)
+     - Mobile-first : une classe sans préfixe s'applique partout,
+       sm: ≥ 640px · md: ≥ 768px (tablette) · lg: ≥ 1024px (desktop) · xl: ≥ 1280px
+     - Couleurs du thème (définies dans src/input.css) :
+       leaf-* (verts), paper (fond), ink (texte), line (bordures), danger…
+     - group / group-* : un enfant change de style selon l'état du parent
+       (ex. carte en stock critique, météo chaude ou pluvieuse)
+     ================================================================ -->
+<body class="flex min-h-screen flex-col">
+
+  <!-- ============================================================
+       LIEN D'ÉVITEMENT (accessibilité)
+       sr-only = invisible à l'écran ; focus:not-sr-only = il apparaît
+       au premier appui sur Tab pour sauter directement à l'inventaire.
+       ============================================================ -->
+  <a href="#inventaire"
+     class="sr-only rounded-lg bg-leaf-800 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50">
+    Aller à l'inventaire
+  </a>
+
+
+  <!-- ============================================================
+       1. BARRE MÉTÉO (widget Open-Meteo)
+       - "group/weather" : le bandeau est le PARENT de référence.
+       - data-weather : état météo, changé par le JS.
+         Valeurs : "normal" | "rain" | "heat" | "cold"
+         → la pilule du conseil (1.b) change de couleur toute seule
+           grâce aux classes group-data-[weather=…]/weather:…
+       ============================================================ -->
+  <section id="weather" data-weather="heat" aria-label="Météo de la pépinière"
+           class="group/weather bg-leaf-900 text-[0.8125rem] text-leaf-200">
+
+    <!-- Conteneur : flex-wrap = passe à la ligne sur mobile -->
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 md:px-6">
+
+      <!-- 1.a CHOIX DE LA VILLE
+           Un <form> permet de valider avec la touche Entrée.
+           Le <select> propose les villes du brief, l'<input> permet
+           d'en saisir une autre. Mobile : toute la largeur (w-full),
+           tablette : largeur automatique (md:w-auto). -->
+      <form id="weather-form" role="search" aria-label="Choisir une ville"
+            class="flex w-full items-center gap-2 md:w-auto">
+
+        <!-- Pastille verte : icône + liste des villes -->
+        <label class="flex min-h-9 items-center gap-2 rounded-lg bg-leaf-800 px-3 focus-within:ring-2 focus-within:ring-leaf-300">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <span class="sr-only">Ville de la pépinière</span>
+          <select id="city-select" name="city" class="bg-transparent text-leaf-50 outline-none">
+            <option value="Rabat">Rabat</option>
+            <option value="Casablanca">Casablanca</option>
+            <option value="Agadir" selected>Agadir</option>
+            <option value="Marrakech">Marrakech</option>
+            <option value="Meknès">Meknès</option>
+            <option value="Safi">Safi</option>
+            <option value="Youssoufia">Youssoufia</option>
+            <option value="Nador">Nador</option>
+          </select>
+        </label>
+
+        <!-- Pastille contour : saisie libre d'une autre ville
+             flex-1 = prend la place restante sur mobile -->
+        <label class="flex min-h-9 flex-1 items-center gap-2 rounded-lg border border-leaf-700 px-3 focus-within:ring-2 focus-within:ring-leaf-300 md:w-44 md:flex-none">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <span class="sr-only">Rechercher une autre ville</span>
+          <input type="search" id="city-input" name="cityQuery" placeholder="Autre ville…" autocomplete="off"
+                 class="w-full min-w-0 bg-transparent text-leaf-50 outline-none placeholder:text-leaf-300">
+        </label>
+
+        <!-- Bouton de validation (icône seule → aria-label obligatoire) -->
+        <button type="submit" aria-label="Afficher la météo de cette ville"
+                class="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-leaf-700 px-3 hover:bg-leaf-800">
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <!-- 1.b DONNÉES MÉTÉO
+           aria-live="polite" : le lecteur d'écran annonce les nouvelles
+           valeurs quand le JS les met à jour.
+           tabular-nums : chiffres de même largeur (pas de « saut »). -->
+      <div id="weather-data" aria-live="polite"
+           class="flex w-full flex-wrap items-center gap-x-4 gap-y-2 tabular-nums md:w-auto md:flex-1">
+
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-temperature text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Température :</span>
+          <span id="weather-temp">31</span>°C
+        </span>
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-wind text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Vent :</span>
+          <span id="weather-wind">9</span> km/h
+        </span>
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-umbrella text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Précipitations :</span>
+          <span id="weather-rain">0</span> mm
+        </span>
+
+        <!-- CONSEIL D'ENTRETIEN
+             Couleur par défaut : vert. Selon data-weather du bandeau :
+             heat → jaune · rain → bleu · cold → bleu clair.
+             md:ml-auto = poussé à droite sur tablette/desktop. -->
+        <p id="weather-advice"
+           class="w-full rounded-full bg-leaf-800 px-3 py-1 text-leaf-50 md:ml-auto md:w-auto
+                  group-data-[weather=heat]/weather:bg-heat group-data-[weather=heat]/weather:text-heat-ink
+                  group-data-[weather=rain]/weather:bg-rain group-data-[weather=rain]/weather:text-rain-ink
+                  group-data-[weather=cold]/weather:bg-cold group-data-[weather=cold]/weather:text-rain-ink">
+          Forte chaleur : surveiller l'hydratation
+        </p>
+      </div>
+
+      <!-- 1.c ÉTAT CHARGEMENT
+           hidden = caché ; le JS retire hidden pendant le fetch.
+           role="status" = message annoncé poliment.
+           animate-spin = l'icône tourne. -->
+      <p id="weather-loader" role="status" hidden
+         class="flex w-full items-center gap-2 px-3 py-1">
+        <i class="ti ti-loader-2 animate-spin" aria-hidden="true"></i>
+        Chargement de la météo…
+      </p>
+
+      <!-- 1.d ÉTAT ERREUR (ville introuvable OU problème réseau)
+           role="alert" = annoncé immédiatement.
+           Le JS change seulement le texte de #weather-error-text. -->
+      <p id="weather-error" role="alert" hidden
+         class="flex w-full items-center gap-2 rounded-lg bg-danger-bg px-3 py-1 text-danger">
+        <i class="ti ti-cloud-off" aria-hidden="true"></i>
+        <span id="weather-error-text">Ville introuvable. Vérifiez l'orthographe.</span>
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       2. EN-TÊTE : logo + KPIs + bouton d'ajout
+       Mobile : éléments empilés (flex-col).
+       Desktop : sur une ligne (lg:flex-row), KPIs poussés à droite.
+       ============================================================ -->
+  <header class="mx-auto flex w-full max-w-6xl flex-col gap-4 border-b border-line-strong px-4 pt-6 pb-4 md:px-6 lg:flex-row lg:items-end">
+
+    <!-- 2.a LOGO (texte serif, « Desk » en italique vert) -->
+    <div>
+      <h1 class="font-serif text-[2rem] leading-tight md:text-4xl">
+        Flora<em class="text-leaf-700">Desk</em>
+      </h1>
+      <p class="text-xs tracking-widest text-ink-soft">Registre de la pépinière</p>
+    </div>
+
+    <!-- 2.b INDICATEURS CLÉS (KPIs)
+         <dl> = liste « libellé / valeur ».
+         flex-col-reverse : la valeur (<dd>) s'affiche AU-DESSUS du
+         libellé (<dt>) tout en gardant le bon ordre pour l'accessibilité.
+         Mobile : grille de 3 colonnes. Desktop : ligne avec grands espaces.
+         Le JS remplace le contenu des <dd> (calculs reduce / filter). -->
+    <dl aria-live="polite" class="grid grid-cols-3 gap-3 lg:ml-auto lg:flex lg:gap-8">
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Espèces</dt>
+        <dd id="kpi-references" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">48</dd>
+      </div>
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Unités en stock</dt>
+        <dd id="kpi-quantity" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">1 236</dd>
+      </div>
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Valeur du stock</dt>
+        <dd class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">
+          <span id="kpi-value">58 420</span>
+          <abbr title="Dirhams" class="text-[0.8em] no-underline">DH</abbr>
+        </dd>
+      </div>
+    </dl>
+
+    <!-- 2.c BOUTON PRINCIPAL : ouvre la modale d'ajout.
+         Pleine largeur sur mobile (w-full), automatique sur desktop. -->
+    <button type="button" id="btn-add-plant" class="btn btn-primary w-full lg:w-auto">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nouvelle plante
+    </button>
+  </header>
+
+
+  <!-- ============================================================
+       3. CONTENU PRINCIPAL
+       flex-1 : occupe la hauteur restante → le footer reste en bas.
+       ============================================================ -->
+  <main id="inventaire" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-8 md:px-6">
+
+    <!-- ----------------------------------------------------------
+         3.a BARRE D'OUTILS : recherche + tri + filtres
+         ---------------------------------------------------------- -->
+    <section aria-label="Rechercher, trier et filtrer" class="mb-6 flex flex-col gap-3">
+
+      <!-- Mobile : recherche et tri empilés. Tablette : sur une ligne. -->
+      <div class="flex flex-col gap-2 md:flex-row">
+
+        <!-- RECHERCHE par nom commun OU scientifique
+             focus-within : le cadre s'allume quand l'input a le focus -->
+        <label class="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
+          <span class="sr-only">Rechercher une plante</span>
+          <i class="ti ti-search text-ink-muted" aria-hidden="true"></i>
+          <input type="search" id="search-input" placeholder="Nom commun ou scientifique (Mentha…)" autocomplete="off"
+                 class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-muted">
+        </label>
+
+        <!-- TRI : les 6 options demandées par le brief.
+             La value (ex. "name-asc") sera lue par le JS. -->
+        <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45 md:w-60">
+          <span class="text-[0.8125rem] text-ink-soft">Trier</span>
+          <select id="sort-select" class="min-w-0 flex-1 bg-transparent outline-none">
+            <option value="name-asc">Nom A → Z</option>
+            <option value="name-desc">Nom Z → A</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="qty-asc">Quantité croissante</option>
+            <option value="qty-desc">Quantité décroissante</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- FILTRES PAR CATÉGORIE (« chips »)
+           Ce sont de VRAIS boutons radio : un seul choix actif,
+           navigation au clavier avec les flèches, bien lus par
+           les lecteurs d'écran.
+           - L'input a "peer sr-only" : invisible mais toujours actif.
+           - Le <span> voisin a "peer-checked:…" : il devient foncé
+             quand son radio est coché.
+           Mobile : défilement horizontal (overflow-x-auto).
+           Tablette : retour à la ligne (md:flex-wrap). -->
+      <fieldset id="category-filter" class="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+        <legend class="sr-only">Filtrer par catégorie</legend>
+
+        <label class="shrink-0">
+          <input type="radio" name="category" value="all" checked class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Toutes</span>
+        </label>
+        <label class="shrink-0">
+          <input type="radio" name="category" value="interieur" class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Intérieur</span>
+        </label>
+        <label class="shrink-0">
+          <input type="radio" name="category" value="aromatique" class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Aromatique</span>
+        </label>
+        <label class="shrink-0">
+          <input type="radio" name="category" value="fruitier" class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Fruitier</span>
+        </label>
+        <label class="shrink-0">
+          <input type="radio" name="category" value="succulente" class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Succulente</span>
+        </label>
+        <label class="shrink-0">
+          <input type="radio" name="category" value="fleurie" class="peer sr-only">
+          <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Fleurie</span>
+        </label>
+      </fieldset>
+    </section>
+
+
+    <!-- ----------------------------------------------------------
+         3.b INVENTAIRE : grille de cartes
+         ---------------------------------------------------------- -->
+    <section aria-labelledby="inventory-title">
+
+      <!-- Titre + compteur de résultats (annoncé quand il change) -->
+      <div class="mb-3 flex items-baseline justify-between">
+        <h2 id="inventory-title" class="font-serif text-xl">Inventaire</h2>
+        <p id="results-count" aria-live="polite" class="text-[0.8125rem] text-ink-soft">3 espèces affichées</p>
+      </div>
+
+      <!-- GRILLE RESPONSIVE
+           1 colonne (mobile) → 2 (md) → 3 (lg) → 4 (xl).
+           <ul> car c'est une liste d'éléments du même type.
+           ⚠ Les 3 cartes ci-dessous sont des EXEMPLES statiques pour
+           voir le design. Le JS videra cette liste et la remplira
+           à partir du <template> (section 7 en bas de page). -->
+      <ul id="plant-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+        <!-- EXEMPLE 1 : carte normale avec image -->
+        <li>
+          <article class="group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
+            <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
+            <div class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
+              <img src="https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=600&q=70" alt="Menthe verte en pot" loading="lazy" class="size-full object-cover">
+            </div>
+            <div class="flex-1 pt-3">
+              <p class="cat-label" data-category="aromatique">Aromatique · N° 014</p>
+              <h3 class="font-serif text-xl leading-snug">Menthe verte</h3>
+              <p class="font-serif text-ink-soft italic">Mentha spicata</p>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
+              <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
+                <span><i class="ti ti-sun-low" aria-hidden="true"></i> Mi-ombre</span>
+                <span class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger">64 u.</span>
+                <span class="font-medium text-ink">15 DH</span>
+              </p>
+              <div class="flex gap-1">
+                <button type="button" class="btn-icon" aria-label="Modifier Menthe verte"><i class="ti ti-edit" aria-hidden="true"></i></button>
+                <button type="button" class="btn-icon btn-icon-danger" aria-label="Supprimer Menthe verte"><i class="ti ti-trash" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </article>
+        </li>
+
+        <!-- EXEMPLE 2 : STOCK CRITIQUE (quantité ≤ 5) + pas d'image
+             → le JS ajoute seulement la classe "is-critical" sur <article>
+             → bordure rouge, quantité en rouge et tampon visible
+               (classes [&.is-critical]:… et group-[.is-critical]/card:…)
+             → sans URL d'image : visuel par défaut à la place de <img> -->
+        <li>
+          <article class="is-critical group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
+            <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
+            <div class="flex aspect-[4/3] flex-col items-center justify-center gap-1 border border-dashed border-line-strong bg-paper text-xs text-ink-muted">
+              <i class="ti ti-photo-off text-[1.75rem]" aria-hidden="true"></i>
+              <span>Aucune image</span>
+            </div>
+            <div class="flex-1 pt-3">
+              <p class="cat-label" data-category="fruitier">Arbre fruitier · N° 027</p>
+              <h3 class="font-serif text-xl leading-snug">Figuier</h3>
+              <p class="font-serif text-ink-soft italic">Ficus carica</p>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
+              <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
+                <span><i class="ti ti-sun" aria-hidden="true"></i> Plein soleil</span>
+                <span class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger">4 u.</span>
+                <span class="font-medium text-ink">180 DH</span>
+              </p>
+              <div class="flex gap-1">
+                <button type="button" class="btn-icon" aria-label="Modifier Figuier"><i class="ti ti-edit" aria-hidden="true"></i></button>
+                <button type="button" class="btn-icon btn-icon-danger" aria-label="Supprimer Figuier"><i class="ti ti-trash" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </article>
+        </li>
+
+        <!-- EXEMPLE 3 : plante d'intérieur -->
+        <li>
+          <article class="group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
+            <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
+            <div class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
+              <img src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&q=70" alt="Monstera aux grandes feuilles découpées" loading="lazy" class="size-full object-cover">
+            </div>
+            <div class="flex-1 pt-3">
+              <p class="cat-label" data-category="interieur">Plante d'intérieur · N° 003</p>
+              <h3 class="font-serif text-xl leading-snug">Monstera</h3>
+              <p class="font-serif text-ink-soft italic">Monstera deliciosa</p>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
+              <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
+                <span><i class="ti ti-bulb" aria-hidden="true"></i> Lumière vive</span>
+                <span class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger">12 u.</span>
+                <span class="font-medium text-ink">260 DH</span>
+              </p>
+              <div class="flex gap-1">
+                <button type="button" class="btn-icon" aria-label="Modifier Monstera"><i class="ti ti-edit" aria-hidden="true"></i></button>
+                <button type="button" class="btn-icon btn-icon-danger" aria-label="Supprimer Monstera"><i class="ti ti-trash" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </article>
+        </li>
+      </ul>
+
+      <!-- ----------------------------------------------------------
+           3.c ÉTATS VIDES (empty states)
+           Cachés par défaut (hidden). Le JS affiche le bon selon le cas :
+           - #empty-results   : la recherche / le filtre ne trouve rien
+           - #empty-inventory : l'inventaire ne contient aucune plante
+           ---------------------------------------------------------- -->
+      <div id="empty-results" hidden
+           class="flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
+        <i class="ti ti-leaf-off text-[2rem] text-ink-muted" aria-hidden="true"></i>
+        <h3 class="font-serif text-xl">Aucune espèce trouvée</h3>
+        <p class="max-w-[32ch] text-sm text-ink-soft">Aucun résultat ne correspond à votre recherche ou à ce filtre.</p>
+        <button type="button" id="btn-reset-filters" class="btn btn-secondary mt-2">Effacer les filtres</button>
+      </div>
+
+      <div id="empty-inventory" hidden
+           class="flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
+        <i class="ti ti-seeding text-[2rem] text-leaf-700" aria-hidden="true"></i>
+        <h3 class="font-serif text-xl">Le registre est vide</h3>
+        <p class="max-w-[32ch] text-sm text-ink-soft">Ajoutez votre première plante pour commencer l'inventaire.</p>
+        <button type="button" id="btn-add-first" class="btn btn-primary mt-2">
+          <i class="ti ti-plus" aria-hidden="true"></i> Nouvelle plante
+        </button>
+      </div>
+
+      <!-- ÉTAT CHARGEMENT de l'inventaire (pendant le fetch de plants.json) -->
+      <p id="inventory-loader" role="status" hidden
+         class="flex items-center justify-center gap-2 p-8 text-ink-soft">
+        <i class="ti ti-loader-2 animate-spin" aria-hidden="true"></i>
+        Chargement de l'inventaire…
+      </p>
+
+      <!-- ÉTAT ERREUR de l'inventaire (plants.json introuvable ou invalide) -->
+      <p id="inventory-error" role="alert" hidden
+         class="flex items-center justify-center gap-2 rounded-lg bg-danger-bg p-8 text-danger">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        Impossible de charger l'inventaire. Réessayez plus tard.
+      </p>
+    </section>
+  </main>
+
+
+  <!-- ============================================================
+       4. PIED DE PAGE
+       ============================================================ -->
+  <footer class="border-t border-line py-4 text-[0.8125rem] text-ink-soft">
+    <div class="mx-auto max-w-6xl px-4 md:px-6">
+      <p>FloraDesk · Pépinière · Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a></p>
+    </div>
+  </footer>
+
+
+  <!-- ============================================================
+       5. MODALE AJOUT / MODIFICATION
+       <dialog> natif HTML5 :
+       - gère le focus et la touche Échap tout seul
+       - s'ouvre avec dialog.showModal() côté JS
+       - backdrop:… = style du fond assombri derrière la modale
+       Le même formulaire sert pour AJOUTER et MODIFIER :
+       le JS change seulement le titre et pré-remplit les champs.
+       novalidate : on désactive les bulles du navigateur pour
+       afficher NOS messages d'erreur (validation Regex).
+       ============================================================ -->
+  <dialog id="plant-dialog" aria-labelledby="plant-dialog-title"
+          class="m-auto max-h-[calc(100vh-2rem)] w-[min(100%-2rem,520px)] rounded border border-line-strong bg-white p-6 text-ink backdrop:bg-leaf-900/55">
+    <form id="plant-form" method="dialog" novalidate class="flex flex-col gap-3">
+
+      <!-- En-tête de la modale : titre + bouton fermer -->
+      <div class="mb-1 flex items-center justify-between">
+        <h2 id="plant-dialog-title" class="font-serif text-[1.375rem]">Nouvelle plante</h2>
+        <button type="button" id="btn-close-dialog" class="btn-icon" aria-label="Fermer la fenêtre">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Champ caché : contient l'id de la plante en mode modification -->
+      <input type="hidden" id="plant-id" name="id">
+
+      <!-- STRUCTURE D'UN CHAMP (identique pour tous) :
+             .form-field > label + .form-input + .form-error
+           aria-describedby relie le champ à son message d'erreur
+           → le lecteur d'écran lit l'erreur en arrivant sur le champ.
+           EN CAS D'ERREUR, le JS :
+             • ajoute la classe "is-invalid" sur .form-field
+             • met aria-invalid="true" sur l'input
+             • écrit le message dans .form-error
+           (les styles .form-* sont définis dans src/input.css) -->
+
+      <!-- Nom commun -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-name" class="form-label">Nom commun <span class="text-danger" aria-hidden="true">*</span></label>
+        <input type="text" id="plant-name" name="name" required aria-describedby="plant-name-error" placeholder="Romarin" class="form-input">
+        <p id="plant-name-error" class="form-error"></p>
+      </div>
+
+      <!-- Nom scientifique (utilisé aussi par la recherche) -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-latin" class="form-label">Nom scientifique</label>
+        <input type="text" id="plant-latin" name="scientificName" aria-describedby="plant-latin-error" placeholder="Salvia rosmarinus" class="form-input">
+        <p id="plant-latin-error" class="form-error"></p>
+      </div>
+
+      <!-- Catégorie + Exposition : 1 colonne sur mobile, 2 dès sm (640px) -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-category" class="form-label">Catégorie <span class="text-danger" aria-hidden="true">*</span></label>
+          <select id="plant-category" name="category" required aria-describedby="plant-category-error" class="form-input">
+            <option value="">Choisir…</option>
+            <option value="interieur">Plante d'intérieur</option>
+            <option value="aromatique">Aromatique</option>
+            <option value="fruitier">Arbre fruitier</option>
+            <option value="succulente">Succulente</option>
+            <option value="fleurie">Plante fleurie</option>
+          </select>
+          <p id="plant-category-error" class="form-error"></p>
+        </div>
+
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-exposure" class="form-label">Exposition <span class="text-danger" aria-hidden="true">*</span></label>
+          <select id="plant-exposure" name="exposure" required aria-describedby="plant-exposure-error" class="form-input">
+            <option value="">Choisir…</option>
+            <option>Plein soleil</option>
+            <option>Mi-ombre</option>
+            <option>Ombre</option>
+            <option>Lumière vive</option>
+          </select>
+          <p id="plant-exposure-error" class="form-error"></p>
+        </div>
+      </div>
+
+      <!-- Quantité + Prix
+           inputmode : affiche le clavier numérique sur mobile -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-qty" class="form-label">Quantité <span class="text-danger" aria-hidden="true">*</span></label>
+          <input type="text" inputmode="numeric" id="plant-qty" name="quantity" required aria-describedby="plant-qty-error" placeholder="20" class="form-input">
+          <p id="plant-qty-error" class="form-error"></p>
+        </div>
+
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-price" class="form-label">Prix unitaire (DH) <span class="text-danger" aria-hidden="true">*</span></label>
+          <input type="text" inputmode="decimal" id="plant-price" name="price" required aria-describedby="plant-price-error" placeholder="35.50" class="form-input">
+          <p id="plant-price-error" class="form-error"></p>
+        </div>
+      </div>
+
+      <!-- URL image (optionnelle) -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-image" class="form-label">URL de l'image <span class="text-ink-muted">(optionnel)</span></label>
+        <input type="url" id="plant-image" name="image" aria-describedby="plant-image-error" placeholder="https://exemple.com/romarin.jpg" class="form-input">
+        <p id="plant-image-error" class="form-error"></p>
+      </div>
+
+      <p class="text-xs text-ink-muted"><span aria-hidden="true">*</span> Champs obligatoires</p>
+
+      <!-- Actions de la modale -->
+      <div class="mt-3 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-dialog" class="btn btn-secondary">Annuler</button>
+        <button type="submit" id="btn-submit-plant" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- ============================================================
+       6. MODALE DE CONFIRMATION DE SUPPRESSION
+       role="alertdialog" : demande de confirmation importante.
+       Le JS remplace le nom de la plante dans #confirm-plant-name.
+       ============================================================ -->
+  <dialog id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text"
+          class="m-auto w-[min(100%-2rem,380px)] rounded border border-line-strong bg-white p-6 text-center text-ink backdrop:bg-leaf-900/55">
+    <i class="ti ti-trash text-[2rem] text-danger" aria-hidden="true"></i>
+    <h2 id="confirm-title" class="mt-2 font-serif text-[1.375rem]">Retirer <span id="confirm-plant-name">le Figuier</span> ?</h2>
+    <p id="confirm-text" class="mt-1 text-sm text-ink-soft">Cette fiche sera supprimée du registre.</p>
+    <div class="mt-6 flex justify-center gap-2">
+      <button type="button" id="btn-cancel-delete" class="btn btn-secondary">Annuler</button>
+      <button type="button" id="btn-confirm-delete" class="btn btn-danger">Supprimer</button>
+    </div>
+  </dialog>
+
+
+  <!-- ============================================================
+       7. TEMPLATE DE CARTE (jamais affiché par le navigateur)
+       Le JS le clone pour chaque plante, puis remplit les éléments
+       grâce aux attributs data-field.
+       - Stock critique : ajouter la classe "is-critical" sur <article>
+       - Catégorie      : mettre data-category sur [data-field="category"]
+                          (interieur | aromatique | fruitier | succulente | fleurie)
+       - Sans image     : remplacer <img> par le visuel par défaut
+       Avantage : le HTML reste dans le HTML, le JS ne fabrique pas
+       de longues chaînes de texte.
+       ============================================================ -->
+  <template id="plant-card-template">
+    <li>
+      <article class="group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
+        <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
+
+        <!-- Zone image -->
+        <div data-field="media" class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
+          <img data-field="image" src="" alt="" loading="lazy" class="size-full object-cover">
+        </div>
+
+        <!-- Visuel par défaut (à utiliser quand il n'y a pas d'image) -->
+        <div data-field="no-image" hidden
+             class="flex aspect-[4/3] flex-col items-center justify-center gap-1 border border-dashed border-line-strong bg-paper text-xs text-ink-muted">
+          <i class="ti ti-photo-off text-[1.75rem]" aria-hidden="true"></i>
+          <span>Aucune image</span>
+        </div>
+
+        <div class="flex-1 pt-3">
+          <p class="cat-label" data-field="category"></p>
+          <h3 class="font-serif text-xl leading-snug" data-field="name"></h3>
+          <p class="font-serif text-ink-soft italic" data-field="scientificName"></p>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
+            <span data-field="exposure"></span>
+            <span data-field="quantity" class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger"></span>
+            <span data-field="price" class="font-medium text-ink"></span>
+          </p>
+          <div class="flex gap-1">
+            <button type="button" class="btn-icon" data-action="edit" aria-label="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
+            <button type="button" class="btn-icon btn-icon-danger" data-action="delete" aria-label="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </article>
+    </li>
+  </template>
+
+  <!-- Le fichier JS sera ajouté ici (type="module" pour séparer data / api / ui) :
+       <script type="module" src="js/main.js"></script> -->
+</body>
+</html>

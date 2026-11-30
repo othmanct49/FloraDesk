@@ -1,0 +1,196 @@
+/* ==================================================================
+   FloraDesk · Fichier source Tailwind CSS (v4)
+   ------------------------------------------------------------------
+   ⚠ On ne modifie JAMAIS css/output.css à la main :
+     il est GÉNÉRÉ à partir de ce fichier par la commande
+       npm run dev    (pendant le développement, recompile à chaque sauvegarde)
+       npm run build  (version finale minifiée pour le déploiement)
+
+   Tailwind lit index.html (et plus tard les fichiers js/)
+   et ne génère QUE les classes réellement utilisées.
+
+   Sommaire :
+     1. Import de Tailwind + fichiers à analyser
+     2. Thème : couleurs, polices (design tokens)
+     3. Styles de base (body, focus, hidden)
+     4. Composants réutilisables (@apply) : boutons, champs
+     5. Petites animations / accessibilité
+   ================================================================== */
+
+
+/* ==================================================================
+   1. IMPORT DE TAILWIND
+   @source indique où chercher les classes : le HTML et le futur JS
+   (le JS ajoutera des classes comme "is-critical" ou "is-invalid").
+   ================================================================== */
+@import "tailwindcss";
+
+@source "../index.html";
+@source "../js";
+
+
+/* ==================================================================
+   2. THÈME (design tokens)
+   Chaque variable --color-xxx crée automatiquement les classes
+   bg-xxx, text-xxx, border-xxx…
+   Exemple : --color-leaf-800 → bg-leaf-800, text-leaf-800
+   ================================================================== */
+@theme {
+  /* Polices : Fraunces (serif « herbier ») + Inter (interface)
+     → classes font-serif et font-sans */
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Verts de la marque (du plus foncé au plus clair) */
+  --color-leaf-900: #173404;   /* bandeau météo                */
+  --color-leaf-800: #27500a;   /* bouton principal             */
+  --color-leaf-700: #3b6d11;   /* hover, accents               */
+  --color-leaf-300: #97c459;   /* texte secondaire sur fond vert */
+  --color-leaf-200: #c0dd97;   /* texte clair sur fond vert    */
+  --color-leaf-50:  #eaf3de;   /* fonds légers                 */
+
+  /* Papier et encre (fond de page + textes) */
+  --color-paper:       #faf8f2;  /* fond de page crème          */
+  --color-ink:         #1f1f1c;  /* texte principal             */
+  --color-ink-soft:    #5f5e5a;  /* texte secondaire            */
+  --color-ink-muted:   #73726c;  /* légendes / placeholders     */
+  --color-line:        #dcd9cf;  /* bordures fines              */
+  --color-line-strong: #b4b2a9;  /* bordures marquées           */
+
+  /* Couleurs d'état (feedback utilisateur) */
+  --color-danger:      #a32d2d;
+  --color-danger-dark: #791f1f;
+  --color-danger-bg:   #fcebeb;
+  --color-heat:        #fac775;  /* conseil « forte chaleur » */
+  --color-heat-ink:    #412402;
+  --color-rain:        #b5d4f4;  /* conseil « pluie »         */
+  --color-rain-ink:    #042c53;
+  --color-cold:        #e6f1fb;  /* conseil « froid »         */
+
+  /* Couleur de l'étiquette par catégorie de plante */
+  --color-cat-interieur:  #0f6e56;
+  --color-cat-aromatique: #3b6d11;
+  --color-cat-fruitier:   #854f0b;
+  --color-cat-succulente: #185fa5;
+  --color-cat-fleurie:    #993556;
+}
+
+
+/* ==================================================================
+   3. STYLES DE BASE
+   @layer base = styles appliqués directement aux balises HTML.
+   ================================================================== */
+@layer base {
+  body {
+    @apply bg-paper font-sans text-[0.9375rem] leading-relaxed text-ink;
+  }
+
+  /* Anneau de focus visible au clavier uniquement (pas au clic) */
+  :focus-visible {
+    @apply outline-none ring-3 ring-leaf-700/45;
+  }
+
+  /* hidden doit toujours cacher, même si une classe met "flex" */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Les options d'un <select> sur fond foncé restent lisibles */
+  option {
+    @apply text-ink;
+  }
+}
+
+
+/* ==================================================================
+   4. COMPOSANTS RÉUTILISABLES
+   Quand une même suite de classes revient souvent (boutons, champs),
+   on la regroupe sous un nom avec @apply.
+   → HTML plus lisible et un seul endroit à modifier.
+   ================================================================== */
+@layer components {
+
+  /* ---------- Boutons texte ----------
+     .btn = base commune, puis une variante de couleur */
+  .btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2
+           rounded-lg border border-transparent px-4 font-medium
+           transition active:scale-[0.98];
+  }
+  /* Action principale (une seule par écran) */
+  .btn-primary {
+    @apply bg-leaf-800 text-leaf-50 hover:bg-leaf-700;
+  }
+  /* Action secondaire (Annuler, Effacer les filtres…) */
+  .btn-secondary {
+    @apply border-line-strong bg-transparent hover:bg-leaf-50;
+  }
+  /* Action destructive (Supprimer) */
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-danger-dark;
+  }
+
+  /* ---------- Boutons icône seule (modifier, supprimer, fermer) ---------- */
+  .btn-icon {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center
+           rounded-lg border border-line text-lg
+           hover:border-line-strong hover:bg-leaf-50;
+  }
+  .btn-icon-danger {
+    @apply text-danger hover:border-danger hover:bg-danger-bg;
+  }
+
+  /* ---------- Champs du formulaire de la modale ---------- */
+  .form-label {
+    @apply text-[0.8125rem] text-ink-soft;
+  }
+  .form-input {
+    @apply min-h-10 w-full rounded-lg border border-line-strong bg-white px-3
+           placeholder:text-ink-muted
+           focus:border-leaf-700 focus:outline-none focus:ring-3 focus:ring-leaf-700/45;
+  }
+
+  /* Champ en erreur : le JS ajoute .is-invalid sur le conteneur .form-field
+     → bordure rouge + fond rosé sur le champ à l'intérieur */
+  .form-field.is-invalid .form-input {
+    @apply border-danger bg-danger-bg;
+  }
+  /* Champ valide (optionnel) : bordure verte rassurante */
+  .form-field.is-valid .form-input {
+    @apply border-leaf-700;
+  }
+
+  /* Message d'erreur : caché tant qu'il est vide */
+  .form-error {
+    @apply text-xs text-danger empty:hidden;
+  }
+
+  /* ---------- Étiquette de catégorie sur la carte ----------
+     La couleur dépend de l'attribut data-category posé par le JS.
+     On utilise des valeurs simples (sans espace ni accent) :
+     interieur | aromatique | fruitier | succulente | fleurie */
+  .cat-label {
+    @apply text-[0.6875rem] uppercase tracking-widest text-cat-aromatique;
+  }
+  .cat-label[data-category="interieur"]  { @apply text-cat-interieur; }
+  .cat-label[data-category="aromatique"] { @apply text-cat-aromatique; }
+  .cat-label[data-category="fruitier"]   { @apply text-cat-fruitier; }
+  .cat-label[data-category="succulente"] { @apply text-cat-succulente; }
+  .cat-label[data-category="fleurie"]    { @apply text-cat-fleurie; }
+}
+
+
+/* ==================================================================
+   5. ANIMATIONS & ACCESSIBILITÉ
+   ================================================================== */
+
+/* Si l'utilisateur a demandé moins d'animations dans son système,
+   on les coupe (troubles vestibulaires). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
