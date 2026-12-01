@@ -1,5 +1,5 @@
 import { affichez, loading, affichezError } from "./ui.js";
-import { getPlanet } from "./api.js"; 
+import { getPlanet } from "./api.js";
 import { render } from "./script.js";
 ////====== DOM ===================================
 const grid = document.querySelector('#plant-grid')
@@ -14,21 +14,28 @@ let plant = []
 // //    affichez
 ////===============
 
-try { 
+try {
     plant = await getPlanet("plants")
-} 
+}
 catch (error) {
     affichezError(grid)
 }
-loading( 120 , grid)
+loading(120, grid)
 affichez(plant, grid)
- 
+
 /// ======================
 //         filter 
 // =======================
 filter.addEventListener('change', async event => {
-     categoryActive = event.target.value  
-    
-    plant = await render( categoryActive , serch, tri)
-    affichez(plant , grid)
- })
+    categoryActive = event.target.value
+    plant = await render(categoryActive, serch, tri)
+    affichez(plant, grid)
+})
+/// ======================
+///        serch
+/// ======================
+serch.addEventListener('input', async event => {
+    const serchValue = event.target
+    plant = await render(categoryActive, serchValue, tri)
+    affichez (plant , grid)
+})
