@@ -159,3 +159,53 @@ export function affichez(planet, dom) {
     });
     
 } 
+export function loading(number, grid) {
+    grid.textContent = ""
+    for (let i = 0; i <= number; i++){
+        grid.insertAdjacentHTML('beforeend',  `  <li class="sr-only" role="status">Chargement de l'inventaire…</li>
+
+        <!-- skeleton -->
+        <li aria-hidden="true">
+          <div class="flex h-full animate-pulse flex-col rounded border border-line bg-white p-3">
+            <!-- image -->
+            <div class="aspect-[4/3] bg-leaf-50"></div>
+            <div class="flex-1 space-y-2 pt-3">
+              <!-- category -->
+              <div class="h-2.5 w-1/3 rounded bg-line"></div>
+              <!-- name -->
+              <div class="h-5 w-2/3 rounded bg-line"></div>
+              <!-- scientificName -->
+              <div class="h-4 w-1/2 rounded bg-line"></div>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
+              <!-- exposition, watering, quantity, price -->
+              <div class="h-3.5 w-3/5 rounded bg-line"></div>
+              <!-- edit, delete -->
+              <div class="flex gap-1">
+                <div class="size-9 rounded-lg bg-line"></div>
+                <div class="size-9 rounded-lg bg-line"></div>
+              </div>
+            </div>
+          </div>
+        </li>`)
+    }
+}
+export function affichezError(grid){
+    grid.innerHTML = ""
+    grid.textContent =  `    <!-- inventory-error -->
+        < div id = "inventory-error" role = "alert" hidden
+    class="flex flex-col items-center gap-2 rounded border border-dashed border-danger bg-danger-bg px-4 py-8 text-center" >
+        <i class="ti ti-cloud-off text-[2rem] text-danger" aria-hidden="true"></i>
+        <h3 class="font-serif text-xl text-danger-dark">Impossible de charger l'inventaire</h3>
+
+        <!--error - text-- >
+        <p id="inventory-error-text" class="max-w-[40ch] text-sm text-ink-soft">
+          Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.
+        </p>
+
+        <!--retry -->
+        <button type="button" id="btn-retry" class="btn btn-danger mt-2">
+            <i class="ti ti-refresh" aria-hidden="true"></i> Réessayer
+        </button>
+      </div > `
+}
