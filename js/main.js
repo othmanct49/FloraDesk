@@ -39,3 +39,11 @@ serch.addEventListener('input', async event => {
     plant = await render(categoryActive, serchValue, tri)
     affichez (plant , grid)
 })
+//// =====================
+///        tri            
+/// ======================
+tri.addEventListener('change', async event => {
+    const triActive = event.target
+    plant = await render(categoryActive , serch , triActive)
+    affichez(plant , grid)
+})
