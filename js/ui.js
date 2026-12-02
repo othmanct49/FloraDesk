@@ -1,168 +1,312 @@
-export function affichez(planet, dom) {
-    dom.innerHTML = ''
+
+
+export function affichez(planet, dom, message) {
+    const imageVide = "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
+    dom.textContent = ''
+    if (planet.length === 0) {
+        const messageaccun = document.createElement('li')
+        messageaccun.classList.add ("col-span-full", "flex", "flex-col", "items-center", "gap-2", "rounded", "border", "border-dashed", "border-line-strong", "bg-white", "px-4", "py-8", "text-center")
+        const icon = document.createElement('i')
+        icon.classList.add("ti", "ti-leaf", "text-[2rem]", "text-ink-muted")
+        icon.setAttribute("aria-hidden", "true")
+        const textMessage = document.createElement('p')
+        textMessage.classList.add("font-serif", "text-xl")
+        textMessage.textContent = message
+        messageaccun.append(icon, textMessage)
+        dom.append(messageaccun)
+
+
+
+
+
+//         dom.textContent = `<li class="col-span-full flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
+//   <i class="ti ti-leaf-off text-[2rem] text-ink-muted" aria-hidden="true"></i>
+//   <!-- message -->
+//   <p class="font-serif text-xl">${message}</p>
+// </li>`
+        return
+    }
+
+    dom.textContent = ''
     planet.forEach(element => {
+
         if (element.quantity === 0) {
-            dom.insertAdjacentHTML('beforeend', ` <li>
-  <!-- id -->
-  <article data-id="${element.id}"
-           class="is-sold-out group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-sold-out]:border-dashed [&.is-sold-out]:border-ink-muted">
+            const li = document.createElement('li')
+            const article0q = document.createElement('article')
+            article0q.dataset.id = element.id
+            article0q.classList.add("is-sold-out", "group/card", "relative", "flex", "h-full", "flex-col", "rounded", "border", "border-line-strong", "bg-white", "p-3", "transition", "hover:-translate-y-0.5", "hover:border-ink-soft", "[&.is-sold-out]:border-dashed", "[&.is-sold-out]:border-ink-muted")
+            const quantity0 = document.createElement('p')
+            quantity0.classList.add("absolute", "top-6", "-right-1.5", "z-10", "hidden", "rotate-8", "border-2", "border-ink", "bg-ink", "px-2", "py-0.5", "text-[0.6875rem]", "font-medium", "tracking-wider", "text-paper", "uppercase", "group-[.is-sold-out]/card:block")
+            quantity0.textContent = "Épuisé"
+            const divimage0 = document.createElement('div')
+            divimage0.classList.add("aspect-[4/3]", "overflow-hidden", "border", "border-dashed", "border-line-strong", "bg-leaf-50")
+            const image0 = document.createElement('img')
+            image0.src = element.image || imageVide
+            image0.alt = element.name
+            image0.setAttribute("loading", "lazy")
+            image0.classList.add("size-full", "object-cover", "group-[.is-sold-out]/card:opacity-50", "group-[.is-sold-out]/card:grayscale")
+            divimage0.appendChild(image0)
+            //==================================================== cardBody
+            const cardBody = document.createElement('div')
+            cardBody.classList.add("flex-1", "pt-3", "group-[.is-sold-out]/card:opacity-70")
+            //========= category =====
+            const category0 = document.createElement('p')
+            category0.classList.add("cat-label")
+            category0.dataset.category = element.category
+            category0.textContent = `${element.category} · ${element.id}`
+            //========= name =========
+            const name0 = document.createElement('h3')
+            name0.classList.add("font-serif", "text-xl", "leading-snug")
+            name0.textContent = element.name
+            //==== scientificName ====
+            const scientificName0 = document.createElement('p')
+            scientificName0.classList.add("font-serif", "text-ink-soft", "italic")
+            scientificName0.textContent = element.scientificName
+            cardBody.append(category0, name0, scientificName0)
+            //==================================================== cardFooter
+            const cardFooter = document.createElement('div')
+            cardFooter.classList.add("mt-3", "flex", "items-center", "justify-between", "gap-2", "border-t", "border-line", "pt-2")
+            //========= cardStats =====
+            const cardStats = document.createElement('p')
+            cardStats.classList.add("flex", "flex-wrap", "gap-x-3", "gap-y-1", "text-[0.8125rem]", "text-ink-soft", "tabular-nums")
+            //========= exposition ====
+            const exposition0 = document.createElement('span')
+            const sunIcon = document.createElement('i')
+            sunIcon.classList.add("ti", "ti-sun")
+            sunIcon.setAttribute("aria-hidden", "true")
+            exposition0.append(sunIcon, ` ${element.exposition}`)
+            //========= watering ======
+            const watering0 = document.createElement('span')
+            const dropIcon = document.createElement('i')
+            dropIcon.classList.add("ti", "ti-droplet")
+            dropIcon.setAttribute("aria-hidden", "true")
+            watering0.append(dropIcon, ` ${element.watering}`)
+            //========= quantity ======
+            const quantityText0 = document.createElement('span')
+            quantityText0.classList.add("font-medium", "text-ink")
+            quantityText0.textContent = `${element.quantity} u.`
+            //========= price =========
+            const price0 = document.createElement('span')
+            price0.classList.add("text-ink-muted", "line-through")
+            price0.textContent = `${element.price} DH`
 
-    <!-- quantity === 0 -->
-    <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-ink bg-ink px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-paper uppercase group-[.is-sold-out]/card:block">Épuisé</p>
+            cardStats.append(exposition0, watering0, quantityText0, price0)
+            //========= cardActions ===
+            const cardActions = document.createElement('div')
+            cardActions.classList.add("flex", "gap-1")
+            //========= edit ==========
+            const btnEdit = document.createElement('button')
+            btnEdit.type = "button"
+            btnEdit.classList.add("btn-icon")
+            btnEdit.dataset.action = "edit"
+            btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
+            const editIcon = document.createElement('i')
+            editIcon.classList.add("ti", "ti-edit")
+            editIcon.setAttribute("aria-hidden", "true")
+            btnEdit.append(editIcon)
+            //========= delete ========
+            const btnDelete = document.createElement('button')
+            btnDelete.type = "button"
+            btnDelete.classList.add("btn-icon", "btn-icon-danger")
+            btnDelete.dataset.action = "delete"
+            btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
+            const deleteIcon = document.createElement('i')
+            deleteIcon.classList.add("ti", "ti-trash")
+            deleteIcon.setAttribute("aria-hidden", "true")
+            btnDelete.append(deleteIcon)
 
-    <!-- image -->
-    <div class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
-      <img src="${element.image}"
-           alt="${element.name}" loading="lazy"
-           class="size-full object-cover group-[.is-sold-out]/card:opacity-50 group-[.is-sold-out]/card:grayscale">
-    </div>
-
-    <div class="flex-1 pt-3 group-[.is-sold-out]/card:opacity-70">
-      <!-- category -->
-      <p class="cat-label" data-category="${element.category}">${element.category} · ${element.id}</p>
-
-      <!-- name -->
-      <h3 class="font-serif text-xl leading-snug">${element.name}</h3>
-
-      <!-- scientificName -->
-      <p class="font-serif text-ink-soft italic">${element.scientificName}</p>
-    </div>
-
-    <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
-      <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
-        <!-- exposition -->
-        <span><i class="ti ti-sun" aria-hidden="true"></i> ${element.exposition}</span>
-
-        <!-- watering -->
-        <span><i class="ti ti-droplet" aria-hidden="true"></i> ${element.watering}</span>
-
-        <!-- quantity -->
-        <span class="font-medium text-ink">${element.quantity} u.</span>
-
-        <!-- price -->
-        <span class="text-ink-muted line-through">${element.price} DH</span>
-      </p>
-
-      <div class="flex gap-1">
-        <button type="button" class="btn-icon" data-action="edit" aria-label="Modifier ${element.name}">
-          <i class="ti ti-edit" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="btn-icon btn-icon-danger" data-action="delete" aria-label="Supprimer ${element.name}">
-          <i class="ti ti-trash" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </article>
-</li>`
-                
-            )
+            cardActions.append(btnEdit, btnDelete)
+            cardFooter.append(cardStats, cardActions)
+            //==================================================== assemblage
+            article0q.append(quantity0, divimage0, cardBody, cardFooter)
+            li.append(article0q)
+            dom.append(li)
         } else if (element.quantity <= 5) {
-            dom.insertAdjacentHTML('beforeend', ` <li>
-  <!-- id -->
-  <article data-id="${element.id}"
-           class="is-critical group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
+            const li = document.createElement('li')
+            const article5q = document.createElement('article')
+            article5q.dataset.id = element.id
+            article5q.classList.add("is-critical", "group/card", "relative", "flex", "h-full", "flex-col", "rounded", "border", "border-line-strong", "bg-white", "p-3", "transition", "hover:-translate-y-0.5", "hover:border-ink-soft", "[&.is-critical]:border-danger")
+            const quantity5 = document.createElement('p')
+            quantity5.classList.add("absolute", "top-6", "-right-1.5", "z-10", "hidden", "rotate-8", "border-2", "border-danger", "bg-white", "px-2", "py-0.5", "text-[0.6875rem]", "font-medium", "tracking-wider", "text-danger", "uppercase", "group-[.is-critical]/card:block")
+            quantity5.textContent = "Stock critique"
+            const divimage5 = document.createElement('div')
+            divimage5.classList.add("aspect-[4/3]", "overflow-hidden", "border", "border-dashed", "border-line-strong", "bg-leaf-50")
+            const image5 = document.createElement('img')
+            image5.src = element.image || imageVide
+            image5.alt = element.name
+            image5.setAttribute("loading", "lazy")
+            image5.classList.add("size-full", "object-cover")
+            divimage5.appendChild(image5)
+            //==================================================== cardBody
+            const cardBody = document.createElement('div')
+            cardBody.classList.add("flex-1", "pt-3")
+            //========= category =====
+            const category5 = document.createElement('p')
+            category5.classList.add("cat-label")
+            category5.dataset.category = element.category
+            category5.textContent = `${element.category} · ${element.id}`
+            //========= name =========
+            const name5 = document.createElement('h3')
+            name5.classList.add("font-serif", "text-xl", "leading-snug")
+            name5.textContent = element.name
+            //==== scientificName ====
+            const scientificName5 = document.createElement('p')
+            scientificName5.classList.add("font-serif", "text-ink-soft", "italic")
+            scientificName5.textContent = element.scientificName
+            cardBody.append(category5, name5, scientificName5)
+            //==================================================== cardFooter
+            const cardFooter = document.createElement('div')
+            cardFooter.classList.add("mt-3", "flex", "items-center", "justify-between", "gap-2", "border-t", "border-line", "pt-2")
+            //========= cardStats =====
+            const cardStats = document.createElement('p')
+            cardStats.classList.add("flex", "flex-wrap", "gap-x-3", "gap-y-1", "text-[0.8125rem]", "text-ink-soft", "tabular-nums")
+            //========= exposition ====
+            const exposition5 = document.createElement('span')
+            const sunIcon = document.createElement('i')
+            sunIcon.classList.add("ti", "ti-sun")
+            sunIcon.setAttribute("aria-hidden", "true")
+            exposition5.append(sunIcon, ` ${element.exposition}`)
+            //========= watering ======
+            const watering5 = document.createElement('span')
+            const dropIcon = document.createElement('i')
+            dropIcon.classList.add("ti", "ti-droplet")
+            dropIcon.setAttribute("aria-hidden", "true")
+            watering5.append(dropIcon, ` ${element.watering}`)
+            //========= quantity ======
+            const quantityText5 = document.createElement('span')
+            quantityText5.classList.add("group-[.is-critical]/card:font-medium", "group-[.is-critical]/card:text-danger")
+            quantityText5.textContent = `${element.quantity} u.`
+            //========= price =========
+            const price5 = document.createElement('span')
+            price5.classList.add("font-medium", "text-ink")
+            price5.textContent = `${element.price} DH`
 
-    <!-- quantity <= 5 -->
-    <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
+            cardStats.append(exposition5, watering5, quantityText5, price5)
+            //========= cardActions ===
+            const cardActions = document.createElement('div')
+            cardActions.classList.add("flex", "gap-1")
+            //========= edit ==========
+            const btnEdit = document.createElement('button')
+            btnEdit.type = "button"
+            btnEdit.classList.add("btn-icon")
+            btnEdit.dataset.action = "edit"
+            btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
+            const editIcon = document.createElement('i')
+            editIcon.classList.add("ti", "ti-edit")
+            editIcon.setAttribute("aria-hidden", "true")
+            btnEdit.append(editIcon)
+            //========= delete ========
+            const btnDelete = document.createElement('button')
+            btnDelete.type = "button"
+            btnDelete.classList.add("btn-icon", "btn-icon-danger")
+            btnDelete.dataset.action = "delete"
+            btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
+            const deleteIcon = document.createElement('i')
+            deleteIcon.classList.add("ti", "ti-trash")
+            deleteIcon.setAttribute("aria-hidden", "true")
+            btnDelete.append(deleteIcon)
 
-    <!-- image -->
-    <div class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
-      <img src="${element.image}"
-           alt="${element.name}" loading="lazy" class="size-full object-cover">
-    </div>
-
-    <div class="flex-1 pt-3">
-      <!-- category -->
-      <p class="cat-label" data-category="${element.category}">${element.category} · ${element.id}</p>
-
-      <!-- name -->
-      <h3 class="font-serif text-xl leading-snug">${element.name}</h3>
-
-      <!-- scientificName -->
-      <p class="font-serif text-ink-soft italic">${element.scientificName}</p>
-    </div>
-
-    <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
-      <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
-        <!-- exposition -->
-        <span><i class="ti ti-sun" aria-hidden="true"></i> ${element.exposition}</span>
-
-        <!-- watering -->
-        <span><i class="ti ti-droplet" aria-hidden="true"></i> ${element.watering}</span>
-
-        <!-- quantity -->
-        <span class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger">${element.quantity} u.</span>
-
-        <!-- price -->
-        <span class="font-medium text-ink">${element.price} DH</span>
-      </p>
-
-      <div class="flex gap-1">
-        <button type="button" class="btn-icon" data-action="edit" aria-label="Modifier ${element.name}">
-          <i class="ti ti-edit" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="btn-icon btn-icon-danger" data-action="delete" aria-label="Supprimer ${element.name}">
-          <i class="ti ti-trash" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </article>
-</li>` )
+            cardActions.append(btnEdit, btnDelete)
+            cardFooter.append(cardStats, cardActions)
+            //==================================================== assemblage
+            article5q.append(quantity5, divimage5, cardBody, cardFooter)
+            li.append(article5q)
+            dom.append(li)
         } else {
-            dom.insertAdjacentHTML('beforeend', ` <li>
-  <!-- id -->
-  <article data-id="${element.id}"
-           class="group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger">
-    <div class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
-      <img src="${element.image}"
-           alt="${element.name}" loading="lazy" class="size-full object-cover">
-    </div>
+            const li = document.createElement('li')
+            const article = document.createElement('article')
+            article.dataset.id = element.id
+            article.classList.add("group/card", "relative", "flex", "h-full", "flex-col", "rounded", "border", "border-line-strong", "bg-white", "p-3", "transition", "hover:-translate-y-0.5", "hover:border-ink-soft")
+            const divimage = document.createElement('div')
+            divimage.classList.add("aspect-[4/3]", "overflow-hidden", "border", "border-dashed", "border-line-strong", "bg-leaf-50")
+            const image = document.createElement('img')
+            image.src = element.image || imageVide
+            image.alt = element.name
+            image.setAttribute("loading", "lazy")
+            image.classList.add("size-full", "object-cover")
+            divimage.appendChild(image)
+            //==================================================== cardBody
+            const cardBody = document.createElement('div')
+            cardBody.classList.add("flex-1", "pt-3")
+            //========= category =====
+            const category = document.createElement('p')
+            category.classList.add("cat-label")
+            category.dataset.category = element.category
+            category.textContent = `${element.category} · ${element.id}`
+            //========= name =========
+            const name = document.createElement('h3')
+            name.classList.add("font-serif", "text-xl", "leading-snug")
+            name.textContent = element.name
+            //==== scientificName ====
+            const scientificName = document.createElement('p')
+            scientificName.classList.add("font-serif", "text-ink-soft", "italic")
+            scientificName.textContent = element.scientificName
+            cardBody.append(category, name, scientificName)
+            //==================================================== cardFooter
+            const cardFooter = document.createElement('div')
+            cardFooter.classList.add("mt-3", "flex", "items-center", "justify-between", "gap-2", "border-t", "border-line", "pt-2")
+            //========= cardStats =====
+            const cardStats = document.createElement('p')
+            cardStats.classList.add("flex", "flex-wrap", "gap-x-3", "gap-y-1", "text-[0.8125rem]", "text-ink-soft", "tabular-nums")
+            //========= exposition ====
+            const exposition = document.createElement('span')
+            const sunIcon = document.createElement('i')
+            sunIcon.classList.add("ti", "ti-sun")
+            sunIcon.setAttribute("aria-hidden", "true")
+            exposition.append(sunIcon, ` ${element.exposition}`)
+            //========= watering ======
+            const watering = document.createElement('span')
+            const dropIcon = document.createElement('i')
+            dropIcon.classList.add("ti", "ti-droplet")
+            dropIcon.setAttribute("aria-hidden", "true")
+            watering.append(dropIcon, ` ${element.watering}`)
+            //========= quantity ======
+            const quantityText = document.createElement('span')
+            quantityText.textContent = `${element.quantity} u.`
+            //========= price =========
+            const price = document.createElement('span')
+            price.classList.add("font-medium", "text-ink")
+            price.textContent = `${element.price} DH`
 
-    <div class="flex-1 pt-3">
-      <!-- category -->
-      <p class="cat-label" data-category="${element.category}">${element.category} · ${element.id}</p>
+            cardStats.append(exposition, watering, quantityText, price)
+            //========= cardActions ===
+            const cardActions = document.createElement('div')
+            cardActions.classList.add("flex", "gap-1")
+            //========= edit ==========
+            const btnEdit = document.createElement('button')
+            btnEdit.type = "button"
+            btnEdit.classList.add("btn-icon")
+            btnEdit.dataset.action = "edit"
+            btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
+            const editIcon = document.createElement('i')
+            editIcon.classList.add("ti", "ti-edit")
+            editIcon.setAttribute("aria-hidden", "true")
+            btnEdit.append(editIcon)
+            //========= delete ========
+            const btnDelete = document.createElement('button')
+            btnDelete.type = "button"
+            btnDelete.classList.add("btn-icon", "btn-icon-danger")
+            btnDelete.dataset.action = "delete"
+            btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
+            const deleteIcon = document.createElement('i')
+            deleteIcon.classList.add("ti", "ti-trash")
+            deleteIcon.setAttribute("aria-hidden", "true")
+            btnDelete.append(deleteIcon)
 
-      <!-- name -->
-      <h3 class="font-serif text-xl leading-snug">${element.name}</h3>
-
-      <!-- scientificName -->
-      <p class="font-serif text-ink-soft italic">${element.scientificName}</p>
-    </div>
-
-    <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
-      <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
-        <!-- exposition -->
-        <span><i class="ti ti-sun" aria-hidden="true"></i> ${element.exposition}</span>
-
-        <!-- watering -->
-        <span><i class="ti ti-droplet" aria-hidden="true"></i> ${element.watering}</span>
-
-        <!-- quantity -->
-        <span class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger">${element.quantity} u.</span>
-
-        <!-- price -->
-        <span class="font-medium text-ink">${element.price} DH</span>
-      </p>
-
-      <div class="flex gap-1">
-        <button type="button" class="btn-icon" data-action="edit" aria-label="Modifier ${element.name}">
-          <i class="ti ti-edit" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="btn-icon btn-icon-danger" data-action="delete" aria-label="Supprimer ${element.name}">
-          <i class="ti ti-trash" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </article>
-</li>`
-    )}
+            cardActions.append(btnEdit, btnDelete)
+            cardFooter.append(cardStats, cardActions)
+            //==================================================== assemblage
+            article.append(divimage, cardBody, cardFooter)
+            li.append(article)
+            dom.append(li)
+        }
     });
-    
-} 
+
+}
 export function loading(number, grid) {
     grid.textContent = ""
-    for (let i = 0; i <= number; i++){
-        grid.insertAdjacentHTML('beforeend',  `  <li class="sr-only" role="status">Chargement de l'inventaire…</li>
+    for (let i = 0; i <= number; i++) {
+        grid.insertAdjacentHTML('beforeend', `  <li class="sr-only" role="status">Chargement de l'inventaire…</li>
 
         <!-- skeleton -->
         <li aria-hidden="true">
@@ -190,9 +334,9 @@ export function loading(number, grid) {
         </li>`)
     }
 }
-export function affichezError(grid){
-    grid.innerHTML = ""
-    grid.textContent =  `    <!-- inventory-error -->
+export function affichezError(grid) {
+    grid.textContent = ""
+    grid.textContent = `    <!-- inventory-error -->
         < div id = "inventory-error" role = "alert" hidden
     class="flex flex-col items-center gap-2 rounded border border-dashed border-danger bg-danger-bg px-4 py-8 text-center" >
         <i class="ti ti-cloud-off text-[2rem] text-danger" aria-hidden="true"></i>

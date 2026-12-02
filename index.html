@@ -276,7 +276,7 @@
 
   <!-- ========== MODALE AJOUT / MODIFICATION ========== -->
   <dialog id="plant-dialog" aria-labelledby="plant-dialog-title"
-          class="m-auto max-h-[calc(100vh-2rem)] w-[min(100%-2rem,520px)] rounded border border-line-strong bg-white p-6 text-ink backdrop:bg-leaf-900/55">
+          class="m-auto max-h-[calc(100vh-2rem)] w-[min(100%-2rem,520px)] rounded rounded-[20px] border  bg-white p-6 text-ink backdrop:bg-white/75">
     <form id="plant-form" method="dialog" novalidate class="flex flex-col gap-3">
 
       <!-- Titre + fermer -->
@@ -300,8 +300,8 @@
       <!-- scientificName -->
       <div class="form-field flex flex-col gap-1">
         <label for="plant-latin" class="form-label">Nom scientifique</label>
-        <input type="text" id="plant-latin" name="scientificName" aria-describedby="plant-latin-error" placeholder="Salvia rosmarinus" class="form-input">
-        <p id="plant-latin-error" class="form-error"></p>
+        <input type="text" id="plant-scientificName" name="scientificName" aria-describedby="plant-latin-error" placeholder="Salvia rosmarinus" class="form-input">
+        <p id="plant-scientificName-error" class="form-error"></p>
       </div>
 
       <!-- category -->
@@ -372,8 +372,8 @@
 
       <!-- Boutons -->
       <div class="mt-3 flex justify-end gap-2">
-        <button type="button" id="btn-cancel-dialog" class="btn btn-secondary">Annuler</button>
-        <button type="submit" id="btn-submit-plant" class="btn btn-primary">Enregistrer</button>
+        <button type="button" id="btn-cancel-dialog" class="btn btn-secondary  ">Annuler</button>
+        <button type="submit" id="btn-submit-plant"  disabled class="btn btn-primary  disabled:cursor-not-allowed disabled:opacity-50">Enregistrer</button>
       </div>
     </form>
   </dialog>
