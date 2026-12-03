@@ -24,9 +24,20 @@ export async function getPlanet(route) {
     const data = await request("GET", route)
     return Promise.all(data)
 }
+export async function getPlanetById(id) {
+    const plant = await request("GET", `plants/${id}`)
+    return plant
+}
 export async function createCreature(objet, route) {
     await request('POST', route, objet)
 }
+export async function updaitPlant(route, objet) {
+    await request ("PUT" , route , objet)
+}
+export async function deletPlant(id) {
+  await request("DELET" , `plants/${id}`)
+ }
+
 export async function checkIfNamUsed(input) {
     const data = await getPlanet("plants")
     const justName = Promise.all(data.map(element => element.name))

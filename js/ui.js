@@ -100,6 +100,7 @@ export function affichez(planet, dom, message) {
             btnEdit.classList.add("btn-icon")
             btnEdit.dataset.action = "edit"
             btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
+            btnEdit.dataset.id = element.id
             const editIcon = document.createElement('i')
             editIcon.classList.add("ti", "ti-edit")
             editIcon.setAttribute("aria-hidden", "true")
@@ -190,6 +191,7 @@ export function affichez(planet, dom, message) {
             btnEdit.type = "button"
             btnEdit.classList.add("btn-icon")
             btnEdit.dataset.action = "edit"
+            btnEdit.dataset.id = element.id
             btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
             const editIcon = document.createElement('i')
             editIcon.classList.add("ti", "ti-edit")
@@ -277,6 +279,7 @@ export function affichez(planet, dom, message) {
             btnEdit.type = "button"
             btnEdit.classList.add("btn-icon")
             btnEdit.dataset.action = "edit"
+            btnEdit.dataset.id = element.id
             btnEdit.setAttribute("aria-label", `Modifier ${element.name}`)
             const editIcon = document.createElement('i')
             editIcon.classList.add("ti", "ti-edit")
@@ -287,6 +290,7 @@ export function affichez(planet, dom, message) {
             btnDelete.type = "button"
             btnDelete.classList.add("btn-icon", "btn-icon-danger")
             btnDelete.dataset.action = "delete"
+            btnDelete.dataset.id = element.id
             btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
             const deleteIcon = document.createElement('i')
             deleteIcon.classList.add("ti", "ti-trash")

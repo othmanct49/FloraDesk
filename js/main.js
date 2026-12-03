@@ -1,5 +1,5 @@
 import { affichez, loading, affichezError } from "./ui.js";
-import { getPlanet, createCreature, checkIfNamUsed } from "./api.js";
+import { getPlanet, createCreature, updaitPlant, getPlanetById, deletPlant ,  checkIfNamUsed } from "./api.js";
 import { render } from "./script.js";
 import { RegixCheck } from "./validation.js"
 ////====== DOM ===================================
@@ -11,8 +11,10 @@ const buttonAjoute = document.querySelector('#btn-add-plant')
 const closeForm = document.querySelector("#btn-close-dialog")
 const anulerForm = document.querySelector("#btn-cancel-dialog")
 const dialogForm = document.querySelector("#plant-dialog")
-const form = document.querySelector("#plant-form")
-const submitForm = document.querySelector("#btn-submit-plant")
+const form = document.querySelector('#plant-form')
+const submitBtn = document.querySelector('#submitBtn')
+const confirmation = document.querySelector("#confirm-dialog")
+
 
 
 ////==============================================
@@ -64,6 +66,9 @@ buttonAjoute.addEventListener("click", event => {
 })
 // close form 
 closeForm.addEventListener("click", event => {
+    form.reset()
+    if (submitBtn.dataset.id === "submit-plant") submitBtn.disabled = true
+    if (submitBtn.dataset.id === "edit-plant") submitBtn.disabled = true
     dialogForm.close()
 })
 // anuler 
@@ -83,28 +88,29 @@ form.addEventListener("input", async event => {
     console.log(check)
     if (inputName !== "scientificName" && inputName !== "image" && !inputValue) {
         messageErreur.textContent = `${inputEvent.name} est obligatoire`
-        submitForm.disabled = true
+        submitBtn.disabled = true
         return
     }
     if (!check) {
         messageErreur.textContent = "Format invalide"
-        submitForm.disabled = true
+        submitBtn.disabled = true
         return
     }
     if (inputName === "name") {
         let ifUsed = false
         try {
-           ifUsed = await checkIfNamUsed(inputValue)
+            ifUsed = await checkIfNamUsed(inputValue)
         }
         catch {
             affichezError(grid)
         }
-        
-        if (!ifUsed) {
-            messageErreur.textContent = "Une plante avec ce nom existe déjà"
-            submitForm.disabled = true
-            return
-            
+        if (submitBtn.dataset.id === "submit-plant") {
+            if (!ifUsed) {
+                messageErreur.textContent = "Une plante avec ce nom existe déjà"
+                submitBtn.disabled = true
+                return
+
+            }
         }
 
 
@@ -127,10 +133,10 @@ form.addEventListener("input", async event => {
         }
     }
     if (Cheker === false) {
-        submitForm.disabled = true
+        submitBtn.disabled = true
     }
     if (Cheker === true) {
-        submitForm.disabled = false
+        submitBtn.disabled = false
     }
 
 
@@ -140,6 +146,7 @@ form.addEventListener("input", async event => {
 ////           submit 
 //// ==============================
 form.addEventListener('submit', async event => {
+    if (submitBtn.dataset.id === "edit-plant" ) return
     event.preventDefault()
 
 
@@ -155,20 +162,122 @@ form.addEventListener('submit', async event => {
         image: form.querySelector('[name="image"]').value || "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
     }
     try {
-        await createCreature(  data , "plants")
+        await createCreature(data, "plants")
     }
     catch (error) {
         affichezError(grid)
     }
     try {
-        plant = getPlanet("plants")
+        plant = await getPlanet("plants")
     } catch {
-        affichezError(grid)  
+        affichezError(grid)
     }
     affichez(plant, grid, "Aucune plante")
 
 
 
+
+
+})
+///=====================
+///       edit 
+///=====================
+let idPlant;
+grid.addEventListener('click', async event => {
+    const eventTarget = event.target.closest('[data-action="edit"]')
+    if (!eventTarget) return
+
+    submitBtn.dataset.id = "edit-plant"
+    dialogForm.showModal()
+    submitBtn.disabled = false
+    idPlant = eventTarget.dataset.id
+    const plant = await getPlanetById(idPlant)
+    let image = ""
+    if (plant.image === "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image") {
+        image = ""
+    } else {
+        image = plant.image
+    }
+    form.querySelector('[name="name"]').value = plant.name
+    form.querySelector('[name="scientificName"]').value = plant.scientificName
+    form.querySelector('[name="category"]').value = plant.category
+    form.querySelector('[name="exposition"]').value = plant.exposition
+    form.querySelector('[name="watering"]').value = plant.watering
+    form.querySelector('[name="quantity"]').value = plant.quantity
+    form.querySelector('[name="price"]').value = plant.price
+    form.querySelector('[name="image"]').value = image
+
+})
+form.addEventListener('submit', async event => {
+    if (submitBtn.dataset.id === "submit-plant") return
+
+    
+    
+    
+    event.preventDefault()
+    const data = {
+        id: idPlant ,
+        name: form.querySelector('[name="name"]').value,
+        scientificName: form.querySelector('[name="scientificName"]').value,
+        category: form.querySelector('[name="category"]').value,
+        exposition: form.querySelector('[name="exposition"]').value,
+        watering: form.querySelector('[name="watering"]').value,
+        quantity: form.querySelector('[name="quantity"]').value,
+        price: form.querySelector('[name="price"]').value,
+        image: form.querySelector('[name="image"]').value || "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
+    }
+    
+    try {
+        
+        await updaitPlant(`plants/${idPlant}`, data)
+        
+    } catch {
+        affichezError(grid) 
+        return
+    } 
+    try {
+        plant = await getPlanet("plants")
+    } catch {
+        affichezError(grid)
+        return
+    }
+    affichez(plant, grid, "Aucune plante")
+    submitBtn.dataset.id = "submit-plant"
+
+})
+///========================
+///        delete
+///========================
+form.addEventListener('click',  async event => {
+    const eventTarget = event.target.closest('[data-action="delete"]')
+    const idDelete = event.target.dataset.id
+    if (!eventTarget) return 
+    confirmation.showModal()
+    const cancelBtn = document.querySelector('#btn-cancel-delete')
+    cancelBtn.addEventListener('click', event => {
+        confirmation.close()
+        return
+    }) 
+    const confirmBtn = document.querySelector('#btn-confirm-delete')
+    confirmBtn.addEventListener('click', async event => {
+        try {
+
+            await deletPlant(idDelete)
+
+        } catch {
+            affichezError(grid)
+            return
+        } 
+       
+        confirmation.close()
+    })
+    try {
+        plant = await getPlanet("plants")
+    } catch {
+        affichezError(grid)
+        return
+    }
+    affichez(plant, grid, "Aucune plante")
 
 
 })
