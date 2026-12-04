@@ -19,11 +19,7 @@ export function affichez(planet, dom, message) {
 
 
 
-//         dom.textContent = `<li class="col-span-full flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
-//   <i class="ti ti-leaf-off text-[2rem] text-ink-muted" aria-hidden="true"></i>
-//   <!-- message -->
-//   <p class="font-serif text-xl">${message}</p>
-// </li>`
+
         return
     }
 
@@ -339,21 +335,21 @@ export function loading(number, grid) {
     }
 }
 export function affichezError(grid) {
-    grid.textContent = ""
-    grid.textContent = `    <!-- inventory-error -->
-        < div id = "inventory-error" role = "alert" hidden
-    class="flex flex-col items-center gap-2 rounded border border-dashed border-danger bg-danger-bg px-4 py-8 text-center" >
-        <i class="ti ti-cloud-off text-[2rem] text-danger" aria-hidden="true"></i>
-        <h3 class="font-serif text-xl text-danger-dark">Impossible de charger l'inventaire</h3>
-
-        <!--error - text-- >
-        <p id="inventory-error-text" class="max-w-[40ch] text-sm text-ink-soft">
-          Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.
-        </p>
-
-        <!--retry -->
-        <button type="button" id="btn-retry" class="btn btn-danger mt-2">
-            <i class="ti ti-refresh" aria-hidden="true"></i> Réessayer
-        </button>
-      </div > `
+    grid.innerHTML = ""
+    grid.innerHTML = `    <li id="inventory-error" role="alert" class="col-span-full flex flex-col items-center gap-2 rounded border border-dashed border-danger bg-danger-bg px-4 py-8 text-center">
+  <i class="ti ti-cloud-off text-[2rem] text-danger" aria-hidden="true"></i>
+  <h3 class="font-serif text-xl text-danger-dark">Impossible de charger l'inventaire</h3>
+  <!-- error-text -->
+  <p id="inventory-error-text" class="max-w-[40ch] text-sm text-ink-soft">Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.</p>
+  <!-- retry -->
+  <button type="button" id="btn-retry" class="btn btn-danger mt-2">
+    <i class="ti ti-refresh" aria-hidden="true"></i> Réessayer
+  </button>
+</li> `
+}
+export function showMeteo(data, temp, wind, rain) {
+    temp.textContent = data.temperature
+    wind.textContent = data.wind
+    rain.textContent = data.precipitation
+    
 }

@@ -1,5 +1,5 @@
-import { affichez, loading, affichezError } from "./ui.js";
-import { getPlanet, createCreature, updaitPlant, getPlanetById, deletPlant ,  checkIfNamUsed } from "./api.js";
+import { affichez, loading, affichezError, showMeteo } from "./ui.js";
+import { getPlanet, createCreature, updaitPlant, getPlanetById, deletPlant, checkIfNamUsed , getMteo } from "./api.js";
 import { render } from "./script.js";
 import { RegixCheck } from "./validation.js"
 ////====== DOM ===================================
@@ -14,6 +14,12 @@ const dialogForm = document.querySelector("#plant-dialog")
 const form = document.querySelector('#plant-form')
 const submitBtn = document.querySelector('#submitBtn')
 const confirmation = document.querySelector("#confirm-dialog")
+const meteoForm = document.querySelector("#weather-form")
+const temp = document.querySelector("#weather-temp")
+const wind = document.querySelector('#weather-wind')
+const rain = document.querySelector('#weather-rain')
+const meteoInput = document.querySelector('#city-input')
+const meteoErour = document.querySelector("#weather-error")
 
 
 
@@ -25,13 +31,23 @@ let plant = []
 ////===============
 
 try {
-    plant = await getPlanet("plants")
+    plant = await getPlanet("plants?_sort=name&_order=asc")
 }
 catch (error) {
     affichezError(grid)
 }
 loading(120, grid)
 affichez(plant, grid, "Aucune plante")
+////=================
+///  AFICHEZ meteo 
+///==================
+try {
+    const data = await getMteo("agadir")
+    showMeteo(data, temp, wind, rain)
+} catch (error) {
+    meteoErour.hidden = false
+}
+
 
 /// ======================
 //         filter 
@@ -248,9 +264,9 @@ form.addEventListener('submit', async event => {
 ///========================
 ///        delete
 ///========================
-form.addEventListener('click',  async event => {
+grid.addEventListener('click',  async event => {
     const eventTarget = event.target.closest('[data-action="delete"]')
-    const idDelete = event.target.dataset.id
+    const idDelete = eventTarget.dataset.id
     if (!eventTarget) return 
     confirmation.showModal()
     const cancelBtn = document.querySelector('#btn-cancel-delete')
@@ -266,6 +282,7 @@ form.addEventListener('click',  async event => {
 
         } catch {
             affichezError(grid)
+            confirmation.close()
             return
         } 
        
@@ -280,5 +297,37 @@ form.addEventListener('click',  async event => {
     affichez(plant, grid, "Aucune plante")
 
 
+})
+
+//////////////////////// mteo
+//////meteo from serch 
+meteoForm.addEventListener('submit', async event => {
+    event.preventDefault()
+    meteoErour.hidden = true
+    const cityInput = meteoForm.querySelector("#city-input").value.trim().toLowerCase()
+    try {
+        const data = await getMteo(cityInput)
+        showMeteo(data, temp, wind, rain)
+        
+        meteoForm.querySelector("#city-select").value = ""
+    } catch (error) {
+        meteoErour.hidden = false
+    }
+    
+})
+////// meteo from select 
+meteoForm.addEventListener('change', async event => {
+    meteoErour.hidden = true
+    const cityEvent = event.target.closest("#city-select")
+    if (!cityEvent) return
+    const cityInput = cityEvent.value.trim().toLowerCase()
+    
+    try {
+        const data = await getMteo(cityInput)
+        showMeteo(data, temp, wind, rain)
+    } catch (error) {
+        meteoErour.hidden = false
+    }
+    meteoInput.value = ""
 })
 

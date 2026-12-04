@@ -1,4 +1,7 @@
+import { key } from "./key.js"
 const urlBasePlanet = "http://localhost:3000"
+const metoBase = "https://www.meteosource.com/api/v1/free/"
+
 
 export async function request (method, route, body = null) {
     const option = {
@@ -35,7 +38,7 @@ export async function updaitPlant(route, objet) {
     await request ("PUT" , route , objet)
 }
 export async function deletPlant(id) {
-  await request("DELET" , `plants/${id}`)
+  await request("DELETE" , `plants/${id}`)
  }
 
 export async function checkIfNamUsed(input) {
@@ -46,5 +49,39 @@ export async function checkIfNamUsed(input) {
         return false 
     }
     return true 
+    
+}
+
+///======================================
+///               mteo fetch 
+///======================================
+/////// fetch from city
+export async function fondCity(input) {
+    
+    const response = await fetch(`${metoBase}find_places?text=${input}&key=${key}`)
+    if (!response) {
+        throw new Error ('fetch failed ')
+    } 
+    return response.json()
+}
+
+export async function getMteo(input) {
+    const city = await fondCity(input)
+    if (city.length === 0) {
+        throw new Error ('city not fond!')
+    }
+    const response = await fetch(`https://www.meteosource.com/api/v1/free/point?place_id=${city[0].place_id}&sections=current&units=ca&key=${key}`)
+    if (!response.ok) {
+        throw new Error ('fetch failed!')
+    } 
+    const data = await response.json()
+    console.log( data)
+    const mteo = {
+        temperature: data.current.temperature, 
+        wind: data.current.wind.speed , 
+        precipitation: data.current.precipitation.total
+    }
+    console.log (mteo)
+  return mteo
     
 }

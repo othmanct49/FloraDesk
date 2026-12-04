@@ -1,17 +1,6 @@
 {
   "plants": [
     {
-      "id": "plt-001",
-      "name": "Menthe Verte",
-      "scientificName": "Mentha spicata",
-      "category": "Aromatique",
-      "exposition": "Mi-ombre",
-      "watering": "Fréquent",
-      "quantity": "46",
-      "price": "15",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Minze.jpg/500px-Minze.jpg"
-    },
-    {
       "id": "plt-002",
       "name": "Menthe Poivrée",
       "scientificName": "Mentha piperita",
@@ -1319,28 +1308,6 @@
       "quantity": 5,
       "price": 109.5,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Calendula_officinalis%2C_pot_marigold.JPG/500px-Calendula_officinalis%2C_pot_marigold.JPG"
-    },
-    {
-      "id": "plt-1796255509036",
-      "name": "dvs",
-      "scientificName": "",
-      "category": "Plante d'intérieur",
-      "exposition": "Mi-ombre",
-      "watering": "Fréquent",
-      "quantity": "33",
-      "price": "22",
-      "image": "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
-    },
-    {
-      "id": "plt-1796289105193",
-      "name": "OTHMANE HASSOUNI",
-      "scientificName": "",
-      "category": "Aromatique",
-      "exposition": "Mi-ombre",
-      "watering": "Faible",
-      "quantity": "22",
-      "price": "220",
-      "image": "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
     }
   ]
 }

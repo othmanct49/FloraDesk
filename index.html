@@ -71,17 +71,17 @@
         <span class="inline-flex items-center gap-1 text-leaf-50">
           <i class="ti ti-temperature text-base text-leaf-300" aria-hidden="true"></i>
           <span class="sr-only">Température :</span>
-          <span id="weather-temp">31</span>°C
+          <span id="weather-temp">....</span>°C
         </span>
         <span class="inline-flex items-center gap-1 text-leaf-50">
           <i class="ti ti-wind text-base text-leaf-300" aria-hidden="true"></i>
           <span class="sr-only">Vent :</span>
-          <span id="weather-wind">9</span> km/h
+          <span id="weather-wind"> ....</span> km/h
         </span>
         <span class="inline-flex items-center gap-1 text-leaf-50">
           <i class="ti ti-umbrella text-base text-leaf-300" aria-hidden="true"></i>
           <span class="sr-only">Précipitations :</span>
-          <span id="weather-rain">0</span> mm
+          <span id="weather-rain">....</span> mm
         </span>
 
         <!-- Conseil -->
@@ -381,7 +381,7 @@
 
   <!-- ========== MODALE SUPPRESSION ========== -->
   <dialog id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text"
-          class="m-auto w-[min(100%-2rem,380px)] rounded border border-line-strong bg-white p-6 text-center text-ink backdrop:bg-leaf-900/55">
+          class="m-auto w-[min(100%-2rem,380px)] rounded rounded-4 border border-ink-muted bg-white p-6 text-center text-ink backdrop:bg-white/55">
     <i class="ti ti-trash text-[2rem] text-danger" aria-hidden="true"></i>
     <h2 id="confirm-title" class="mt-2 font-serif text-[1.375rem]">Retirer <span id="confirm-plant-name">le Figuier</span> ?</h2>
     <p id="confirm-text" class="mt-1 text-sm text-ink-soft">Cette fiche sera supprimée du registre.</p>
