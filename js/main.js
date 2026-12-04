@@ -102,9 +102,7 @@ form.addEventListener("input", async event => {
     const inputValue = inputEvent.value
     const messageErreur = document.querySelector(`#${inputId}-error`)
     let check = RegixCheck(inputName, inputValue)
-    console.log(inputName)
-    console.log(inputValue)
-    console.log(check)
+    
     if (inputName !== "scientificName" && inputName !== "image" && !inputValue) {
         messageErreur.textContent = `${inputEvent.name} est obligatoire`
         submitBtn.disabled = true
@@ -341,7 +339,6 @@ meteoForm.addEventListener('change', async event => {
 /////===========================
 async function renderKpis() {
     const data = await calculKpis()
-    console.log(data)
     showKpis( data , kpiReferences, kpiQuantity, kpiValue)
 }
 
