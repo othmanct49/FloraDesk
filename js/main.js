@@ -1,6 +1,6 @@
-import { affichez, loading, affichezError, showMeteo } from "./ui.js";
+import { affichez, loading, affichezError, showMeteo, showKpis } from "./ui.js";
 import { getPlanet, createCreature, updaitPlant, getPlanetById, deletPlant, checkIfNamUsed , getMteo } from "./api.js";
-import { render } from "./script.js";
+import { render, calculKpis } from "./script.js";
 import { RegixCheck } from "./validation.js"
 ////====== DOM ===================================
 const grid = document.querySelector('#plant-grid')
@@ -20,6 +20,9 @@ const wind = document.querySelector('#weather-wind')
 const rain = document.querySelector('#weather-rain')
 const meteoInput = document.querySelector('#city-input')
 const meteoErour = document.querySelector("#weather-error")
+const kpiReferences = document.querySelector("#kpi-references")
+const kpiQuantity = document.querySelector("#kpi-quantity")
+const kpiValue = document.querySelector("#kpi-value")
 
 
 
@@ -173,8 +176,8 @@ form.addEventListener('submit', async event => {
         category: form.querySelector('[name="category"]').value,
         exposition: form.querySelector('[name="exposition"]').value,
         watering: form.querySelector('[name="watering"]').value,
-        quantity: form.querySelector('[name="quantity"]').value,
-        price: form.querySelector('[name="price"]').value,
+        quantity: Number(form.querySelector('[name="quantity"]').value.replace(",", ".")),
+        price: Number(form.querySelector('[name="price"]').value.replace(",", ".")),
         image: form.querySelector('[name="image"]').value || "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
     }
     try {
@@ -189,6 +192,7 @@ form.addEventListener('submit', async event => {
         affichezError(grid)
     }
     affichez(plant, grid, "Aucune plante")
+    renderKpis()
 
 
 
@@ -238,8 +242,8 @@ form.addEventListener('submit', async event => {
         category: form.querySelector('[name="category"]').value,
         exposition: form.querySelector('[name="exposition"]').value,
         watering: form.querySelector('[name="watering"]').value,
-        quantity: form.querySelector('[name="quantity"]').value,
-        price: form.querySelector('[name="price"]').value,
+        quantity: Number(form.querySelector('[name="quantity"]').value.replace(",", ".")),
+        price: Number(form.querySelector('[name="price"]').value.replace(",", ".")),
         image: form.querySelector('[name="image"]').value || "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
     }
     
@@ -258,6 +262,7 @@ form.addEventListener('submit', async event => {
         return
     }
     affichez(plant, grid, "Aucune plante")
+    renderKpis()
     submitBtn.dataset.id = "submit-plant"
 
 })
@@ -295,6 +300,7 @@ grid.addEventListener('click',  async event => {
         return
     }
     affichez(plant, grid, "Aucune plante")
+    renderKpis()
 
 
 })
@@ -330,4 +336,13 @@ meteoForm.addEventListener('change', async event => {
     }
     meteoInput.value = ""
 })
+///////==========================
+//////         Kpis 
+/////===========================
+async function renderKpis() {
+    const data = await calculKpis()
+    console.log(data)
+    showKpis( data , kpiReferences, kpiQuantity, kpiValue)
+}
 
+renderKpis()

@@ -15,3 +15,12 @@ export async function render(filter, roucherch, tri) {
     return plantFeltre
 
 }
+export async function calculKpis() {
+    const planet = await getPlanet('plants')
+    const plantInStock = planet.filter(element => element.quantity > 0)
+    const qntInStock = plantInStock.reduce((somme, element) => somme + element.quantity , 0)
+    const ValuerDuStock = plantInStock.reduce((somme, element) => somme + (element.quantity * element.price), 0)
+    return  {plant:  plantInStock.length , qnt:  qntInStock , valueDS:  ValuerDuStock } 
+   
+        
+}

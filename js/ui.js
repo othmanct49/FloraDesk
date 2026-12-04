@@ -347,9 +347,22 @@ export function affichezError(grid) {
   </button>
 </li> `
 }
+///////==============
+/////    show meteo
+//////===============
 export function showMeteo(data, temp, wind, rain) {
     temp.textContent = data.temperature
     wind.textContent = data.wind
     rain.textContent = data.precipitation
+    
+}
+
+/////===============
+////   show Kpis
+////================
+export async function showKpis(data, kpiReferences, kpiQuantity, kpiValue) {
+    kpiReferences.textContent = await data.plant
+    kpiQuantity.textContent = await data.qnt
+    kpiValue.textContent = await data.valueDS
     
 }
