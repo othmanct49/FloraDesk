@@ -75,13 +75,13 @@ export async function getMteo(input) {
         throw new Error ('fetch failed!')
     } 
     const data = await response.json()
-    console.log( data)
+   
     const mteo = {
         temperature: data.current.temperature, 
         wind: data.current.wind.speed , 
         precipitation: data.current.precipitation.total
     }
-    console.log (mteo)
+  
   return mteo
     
 }

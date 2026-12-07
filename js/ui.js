@@ -356,6 +356,29 @@ export function showMeteo(data, temp, wind, rain) {
     rain.textContent = data.precipitation
     
 }
+//////===============
+///   show  conseil 
+//////===============
+export function showConsiel(objet, dom, weatherStatus) {
+    console.log(objet.precipitation)
+    if (objet.precipitation > 0) {
+        weatherStatus.dataset.weather = "rain"
+        dom.textContent = "Pluie prévue : suspendre l'arrosage extérieur ."
+    } else if (objet.temperature >= 30) {
+        weatherStatus.dataset.weather = "heat"
+        dom.textContent = "	Forte chaleur : arroser tôt le matin ou le soir ."
+    } else if (objet.temperature <= 5) {
+        weatherStatus.dataset.weather = "cold"
+        dom.textContent = "Risque de gel : rentrer ou protéger les plantes sensibles"
+    } else if (objet.wind >= 40) {
+        weatherStatus.dataset.weather = "wind"
+        dom.textContent = "Vent fort : abriter les jeunes plants et les pots légers."
+    } else {
+        weatherStatus.dataset.weather = "normal"
+        dom.textContent = "Conditions favorables : arrosage habituel."
+    }
+    
+}
 
 /////===============
 ////   show Kpis

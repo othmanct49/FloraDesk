@@ -2,3 +2,5 @@ node_modules/
 .vscode/
 .DS_Store
 js/key.js
+challenge.js
+

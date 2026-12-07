@@ -359,7 +359,7 @@
       "category": "Plante d'intérieur",
       "exposition": "Ombre",
       "watering": "Faible",
-      "quantity": 62,
+      "quantity": 63,
       "price": 137,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Zamioculcas_zamiifolia_1.jpg/500px-Zamioculcas_zamiifolia_1.jpg"
     },
@@ -1308,17 +1308,6 @@
       "quantity": 5,
       "price": 109.5,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Calendula_officinalis%2C_pot_marigold.JPG/500px-Calendula_officinalis%2C_pot_marigold.JPG"
-    },
-    {
-      "id": "plt-1796397652546",
-      "name": "OTHMANE HASSOUNI",
-      "scientificName": "Mentha piperita",
-      "category": "Aromatique",
-      "exposition": "Mi-ombre",
-      "watering": "Modéré",
-      "quantity": 20000,
-      "price": 20.5,
-      "image": "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image"
     }
   ]
 }

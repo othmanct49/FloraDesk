@@ -1,4 +1,4 @@
-import { affichez, loading, affichezError, showMeteo, showKpis } from "./ui.js";
+import { affichez, loading, affichezError, showMeteo, showKpis, showConsiel } from "./ui.js";
 import { getPlanet, createCreature, updaitPlant, getPlanetById, deletPlant, checkIfNamUsed , getMteo } from "./api.js";
 import { render, calculKpis } from "./script.js";
 import { RegixCheck } from "./validation.js"
@@ -23,7 +23,8 @@ const meteoErour = document.querySelector("#weather-error")
 const kpiReferences = document.querySelector("#kpi-references")
 const kpiQuantity = document.querySelector("#kpi-quantity")
 const kpiValue = document.querySelector("#kpi-value")
-
+const conseil = document.querySelector("#weather-advice")
+const weatherStatus = document.querySelector("#weather")
 
 
 ////==============================================
@@ -47,6 +48,7 @@ affichez(plant, grid, "Aucune plante")
 try {
     const data = await getMteo("agadir")
     showMeteo(data, temp, wind, rain)
+    showConsiel(data, conseil, weatherStatus )
 } catch (error) {
     meteoErour.hidden = false
 }
@@ -312,7 +314,7 @@ meteoForm.addEventListener('submit', async event => {
     try {
         const data = await getMteo(cityInput)
         showMeteo(data, temp, wind, rain)
-        
+        showConsiel(data, conseil, weatherStatus)
         meteoForm.querySelector("#city-select").value = ""
     } catch (error) {
         meteoErour.hidden = false
@@ -329,11 +331,18 @@ meteoForm.addEventListener('change', async event => {
     try {
         const data = await getMteo(cityInput)
         showMeteo(data, temp, wind, rain)
+        showConsiel(data, conseil, weatherStatus)
     } catch (error) {
         meteoErour.hidden = false
     }
     meteoInput.value = ""
 })
+
+
+
+
+
+
 ///////==========================
 //////         Kpis 
 /////===========================
