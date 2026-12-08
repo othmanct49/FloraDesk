@@ -94,12 +94,7 @@
         </p>
       </div>
 
-      <!-- Chargement météo -->
-      <p id="weather-loader" role="status" hidden
-         class="flex w-full items-center gap-2 px-3 py-1">
-        <i class="ti ti-loader-2 animate-spin" aria-hidden="true"></i>
-        Chargement de la météo…
-      </p>
+      
 
       <!-- Erreur météo -->
       <p id="weather-error" role="alert" hidden
@@ -220,7 +215,6 @@
       <!-- Titre + compteur -->
       <div class="mb-3 flex items-baseline justify-between">
         <h2 id="inventory-title" class="font-serif text-xl">Inventaire</h2>
-        <p id="results-count" aria-live="polite" class="text-[0.8125rem] text-ink-soft">3 espèces affichées</p>
       </div>
 
       <!-- Grille -->
@@ -228,40 +222,6 @@
 
 
       </ul>
-
-      <!-- Aucun résultat -->
-      <div id="empty-results" hidden
-           class="flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
-        <i class="ti ti-leaf-off text-[2rem] text-ink-muted" aria-hidden="true"></i>
-        <h3 class="font-serif text-xl">Aucune espèce trouvée</h3>
-        <p class="max-w-[32ch] text-sm text-ink-soft">Aucun résultat ne correspond à votre recherche ou à ce filtre.</p>
-        <button type="button" id="btn-reset-filters" class="btn btn-secondary mt-2">Effacer les filtres</button>
-      </div>
-
-      <!-- Inventaire vide -->
-      <div id="empty-inventory" hidden
-           class="flex flex-col items-center gap-2 rounded border border-dashed border-line-strong bg-white px-4 py-8 text-center">
-        <i class="ti ti-seeding text-[2rem] text-leaf-700" aria-hidden="true"></i>
-        <h3 class="font-serif text-xl">Le registre est vide</h3>
-        <p class="max-w-[32ch] text-sm text-ink-soft">Ajoutez votre première plante pour commencer l'inventaire.</p>
-        <button type="button" id="btn-add-first" class="btn btn-primary mt-2">
-          <i class="ti ti-plus" aria-hidden="true"></i> Nouvelle plante
-        </button>
-      </div>
-
-      <!-- Chargement -->
-      <p id="inventory-loader" role="status" hidden
-         class="flex items-center justify-center gap-2 p-8 text-ink-soft">
-        <i class="ti ti-loader-2 animate-spin" aria-hidden="true"></i>
-        Chargement de l'inventaire…
-      </p>
-
-      <!-- Erreur -->
-      <p id="inventory-error" role="alert" hidden
-         class="flex items-center justify-center gap-2 rounded-lg bg-danger-bg p-8 text-danger">
-        <i class="ti ti-alert-circle" aria-hidden="true"></i>
-        Impossible de charger l'inventaire. Réessayez plus tard.
-      </p>
     </section>
   </main>
 
@@ -269,7 +229,7 @@
   <!-- ========== PIED DE PAGE ========== -->
   <footer class="border-t border-line py-4 text-[0.8125rem] text-ink-soft">
     <div class="mx-auto max-w-6xl px-4 md:px-6">
-      <p>FloraDesk · Pépinière · Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo</a></p>
+      <p>FloraDesk · Pépinière · Données météo : <a href="https://www.meteosource.com/" target="_blank" rel="noopener" class="underline">Meteosource</a></p>
     </div>
   </footer>
 
@@ -392,53 +352,6 @@
   </dialog>
 
 
-  <!-- ========== TEMPLATE CARTE ========== -->
-  <template id="plant-card-template">
-    <li>
-      <article class="group/card relative flex h-full flex-col rounded border border-line-strong bg-white p-3 transition hover:-translate-y-0.5 hover:border-ink-soft [&.is-critical]:border-danger [&.is-sold-out]:border-dashed [&.is-sold-out]:border-ink-muted">
-        <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-danger bg-white px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-danger uppercase group-[.is-critical]/card:block">Stock critique</p>
-        <p class="absolute top-6 -right-1.5 z-10 hidden rotate-8 border-2 border-ink bg-ink px-2 py-0.5 text-[0.6875rem] font-medium tracking-wider text-paper uppercase group-[.is-sold-out]/card:block">Épuisé</p>
-
-        <!-- image -->
-        <div data-field="media" class="aspect-[4/3] overflow-hidden border border-dashed border-line-strong bg-leaf-50">
-          <img data-field="image" src="" alt="" loading="lazy" class="size-full object-cover group-[.is-sold-out]/card:opacity-50 group-[.is-sold-out]/card:grayscale">
-        </div>
-
-        <!-- no-image -->
-        <div data-field="no-image" hidden
-             class="flex aspect-[4/3] flex-col items-center justify-center gap-1 border border-dashed border-line-strong bg-paper text-xs text-ink-muted">
-          <i class="ti ti-photo-off text-[1.75rem]" aria-hidden="true"></i>
-          <span>Aucune image</span>
-        </div>
-
-        <div class="flex-1 pt-3 group-[.is-sold-out]/card:opacity-70">
-          <!-- category -->
-          <p class="cat-label" data-field="category"></p>
-          <!-- name -->
-          <h3 class="font-serif text-xl leading-snug" data-field="name"></h3>
-          <!-- scientificName -->
-          <p class="font-serif text-ink-soft italic" data-field="scientificName"></p>
-        </div>
-
-        <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
-          <p class="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-ink-soft tabular-nums">
-            <!-- exposition -->
-            <span><i class="ti ti-sun" aria-hidden="true"></i> <span data-field="exposition"></span></span>
-            <!-- watering -->
-            <span><i class="ti ti-droplet" aria-hidden="true"></i> <span data-field="watering"></span></span>
-            <!-- quantity -->
-            <span data-field="quantity" class="group-[.is-critical]/card:font-medium group-[.is-critical]/card:text-danger group-[.is-sold-out]/card:font-medium"></span>
-            <!-- price -->
-            <span data-field="price" class="font-medium text-ink group-[.is-sold-out]/card:text-ink-muted group-[.is-sold-out]/card:line-through"></span>
-          </p>
-          <div class="flex gap-1">
-            <button type="button" class="btn-icon" data-action="edit" aria-label="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
-            <button type="button" class="btn-icon btn-icon-danger" data-action="delete" aria-label="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>
-          </div>
-        </div>
-      </article>
-    </li>
-  </template>
 
 
        <script type="module" src="./js/main.js"></script>

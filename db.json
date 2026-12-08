@@ -8,7 +8,7 @@
       "exposition": "Mi-ombre",
       "watering": "Fréquent",
       "quantity": 7,
-      "price": 35,
+      "price": 20,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Pfefferminze_natur_peppermint.jpg/500px-Pfefferminze_natur_peppermint.jpg"
     },
     {
@@ -195,7 +195,7 @@
       "exposition": "Plein soleil",
       "watering": "Modéré",
       "quantity": 57,
-      "price": 12,
+      "price": 19,
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Illustration_Anethum_graveolens_clean.jpg/500px-Illustration_Anethum_graveolens_clean.jpg"
     },
     {

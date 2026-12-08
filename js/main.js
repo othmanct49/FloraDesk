@@ -45,13 +45,13 @@ affichez(plant, grid, "Aucune plante")
 ////=================
 ///  AFICHEZ meteo 
 ///==================
-// try {
-//     const data = await getMteo("agadir")
-//     showMeteo(data, temp, wind, rain)
-//     showConsiel(data, conseil, weatherStatus )
-// } catch (error) {
-//     meteoErour.hidden = false
-// }
+try {
+    const data = await getMteo("agadir")
+    showMeteo(data, temp, wind, rain)
+    showConsiel(data, conseil, weatherStatus )
+} catch (error) {
+    meteoErour.hidden = false
+}
 
 
 
@@ -153,9 +153,10 @@ form.addEventListener("input", async event => {
         }
     }
     if (Cheker === false) {
-        submitBtn.disabled = true
+            submitBtn.disabled = true
+        
     }
-    if (Cheker === true) {
+    if (Cheker === true ) {
         submitBtn.disabled = false
     }
 
@@ -229,6 +230,7 @@ grid.addEventListener('click', async event => {
     form.querySelector('[name="image"]').value = image
 
 })
+////////////// submit edit 
 form.addEventListener('submit', async event => {
     if (submitBtn.dataset.id === "submit-plant") return
 
