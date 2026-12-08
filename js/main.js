@@ -33,25 +33,26 @@ let plant = []
 //// =============== 
 // //    affichez
 ////===============
-
+loading(120, grid)
 try {
     plant = await getPlanet("plants?_sort=name&_order=asc")
 }
 catch (error) {
     affichezError(grid)
 }
-loading(120, grid)
+
 affichez(plant, grid, "Aucune plante")
 ////=================
 ///  AFICHEZ meteo 
 ///==================
-try {
-    const data = await getMteo("agadir")
-    showMeteo(data, temp, wind, rain)
-    showConsiel(data, conseil, weatherStatus )
-} catch (error) {
-    meteoErour.hidden = false
-}
+// try {
+//     const data = await getMteo("agadir")
+//     showMeteo(data, temp, wind, rain)
+//     showConsiel(data, conseil, weatherStatus )
+// } catch (error) {
+//     meteoErour.hidden = false
+// }
+
 
 
 /// ======================
@@ -182,17 +183,17 @@ form.addEventListener('submit', async event => {
     }
     try {
         await createCreature(data, "plants")
+        loading(120, grid)
+        plant = await getPlanet("plants")
+        affichez(plant, grid, "Aucune plante")
+        renderKpis()
+
     }
     catch (error) {
         affichezError(grid)
     }
-    try {
-        plant = await getPlanet("plants")
-    } catch {
-        affichezError(grid)
-    }
-    affichez(plant, grid, "Aucune plante")
-    renderKpis()
+   
+    dialogForm.close()
 
 
 
@@ -250,60 +251,56 @@ form.addEventListener('submit', async event => {
     try {
         
         await updaitPlant(`plants/${idPlant}`, data)
+        loading(120, grid)
+        plant = await getPlanet("plants")
+        affichez(plant, grid, "Aucune plante")
+        renderKpis()
         
     } catch {
         affichezError(grid) 
         return
     } 
-    try {
-        plant = await getPlanet("plants")
-    } catch {
-        affichezError(grid)
-        return
-    }
-    affichez(plant, grid, "Aucune plante")
-    renderKpis()
-    submitBtn.dataset.id = "submit-plant"
+    
 
+    submitBtn.dataset.id = "submit-plant"
+    dialogForm.close()
 })
 ///========================
 ///        delete
 ///========================
+let idDelete = ""
 grid.addEventListener('click',  async event => {
     const eventTarget = event.target.closest('[data-action="delete"]')
-    const idDelete = eventTarget.dataset.id
+    
     if (!eventTarget) return 
+    idDelete = eventTarget.dataset.id
     confirmation.showModal()
-    const cancelBtn = document.querySelector('#btn-cancel-delete')
-    cancelBtn.addEventListener('click', event => {
-        confirmation.close()
-        return
-    }) 
-    const confirmBtn = document.querySelector('#btn-confirm-delete')
-    confirmBtn.addEventListener('click', async event => {
-        try {
-
-            await deletPlant(idDelete)
-
-        } catch {
-            affichezError(grid)
-            confirmation.close()
-            return
-        } 
-       
-        confirmation.close()
-    })
+})
+const confirmBtn = document.querySelector('#btn-confirm-delete')
+ confirmBtn.addEventListener('click', async event => {
     try {
-        plant = await getPlanet("plants")
+
+        await deletPlant(idDelete)
+            loading(120, grid)
+            plant = await getPlanet("plants")
+            affichez(plant, grid, "Aucune plante")
+            renderKpis()
+       
+
     } catch {
         affichezError(grid)
-        return
+        confirmation.close()
     }
-    affichez(plant, grid, "Aucune plante")
-    renderKpis()
+    
+    
 
-
-})
+    confirmation.close()
+ })
+const cancelBtn = document.querySelector('#btn-cancel-delete')
+cancelBtn.addEventListener('click', event => {
+    confirmation.close()
+    return
+}) 
 
 //////////////////////// mteo
 //////meteo from serch 

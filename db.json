@@ -353,17 +353,6 @@
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Goeppertia_veitchiana.jpg/500px-Goeppertia_veitchiana.jpg"
     },
     {
-      "id": "plt-034",
-      "name": "Zamioculcas Plante ZZ",
-      "scientificName": "Zamioculcas zamiifolia",
-      "category": "Plante d'intérieur",
-      "exposition": "Ombre",
-      "watering": "Faible",
-      "quantity": 63,
-      "price": 137,
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Zamioculcas_zamiifolia_1.jpg/500px-Zamioculcas_zamiifolia_1.jpg"
-    },
-    {
       "id": "plt-035",
       "name": "Chlorophytum Plante Araignée",
       "scientificName": "Chlorophytum comosum",

@@ -105,6 +105,7 @@ export function affichez(planet, dom, message) {
             const btnDelete = document.createElement('button')
             btnDelete.type = "button"
             btnDelete.classList.add("btn-icon", "btn-icon-danger")
+            btnDelete.dataset.id = element.id
             btnDelete.dataset.action = "delete"
             btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
             const deleteIcon = document.createElement('i')
@@ -197,6 +198,7 @@ export function affichez(planet, dom, message) {
             const btnDelete = document.createElement('button')
             btnDelete.type = "button"
             btnDelete.classList.add("btn-icon", "btn-icon-danger")
+            btnDelete.dataset.id = element.id
             btnDelete.dataset.action = "delete"
             btnDelete.setAttribute("aria-label", `Supprimer ${element.name}`)
             const deleteIcon = document.createElement('i')
@@ -360,7 +362,7 @@ export function showMeteo(data, temp, wind, rain) {
 ///   show  conseil 
 //////===============
 export function showConsiel(objet, dom, weatherStatus) {
-    console.log(objet.precipitation)
+   
     if (objet.precipitation > 0) {
         weatherStatus.dataset.weather = "rain"
         dom.textContent = "Pluie prévue : suspendre l'arrosage extérieur ."
